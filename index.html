@@ -1,0 +1,1466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mispriced-lab | Interactive IGCSE & IB Economics Simulator</title>
+  <style>
+    :root {
+      --bg: #F8F9F7;
+      --surface: #FFFFFF;
+      --surface-alt: #F0F3EF;
+      --forest: #0F3D2E;
+      --forest-mid: #1E5A45;
+      --sage: #D8E4DD;
+      --text: #18231E;
+      --muted: #55635D;
+      --border: #DCE2DC;
+      --terra: #B4533C;
+      --shadow: 0 8px 24px rgba(15, 61, 46, 0.08);
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3, .serif {
+      font-family: Georgia, "Times New Roman", serif;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--forest);
+    }
+
+    .container { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+
+    /* Header */
+    header {
+      background: rgba(248, 249, 247, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .nav { display: flex; align-items: center; justify-content: space-between; height: 68px; }
+    .brand {
+      display: flex; align-items: center; gap: 10px; text-decoration: none;
+      color: var(--forest); font-family: Georgia, serif; font-size: 1.25rem; font-weight: 700;
+    }
+    .brand-mark { width: 34px; height: 34px; flex-shrink: 0; }
+    .brand-mark svg { width: 100%; height: 100%; display: block; }
+    .nav-links { display: flex; gap: 18px; align-items: center; }
+    .nav-links a, .nav-links button.link-btn {
+      text-decoration: none; color: var(--muted); font-size: 0.9rem; font-weight: 500;
+      background: none; border: none; cursor: pointer; padding: 0; font-family: inherit;
+    }
+    .nav-links a:hover, .nav-links button.link-btn:hover { color: var(--forest); }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      background: var(--forest); color: #FFFFFF; border: none; border-radius: 8px;
+      padding: 10px 18px; font-size: 0.92rem; font-weight: 600; cursor: pointer;
+      text-decoration: none; transition: background 0.15s ease, transform 0.1s ease;
+    }
+    .btn:hover { background: var(--forest-mid); }
+    .btn:active { transform: translateY(1px); }
+    .btn-outline { background: transparent; color: var(--forest); border: 1.5px solid var(--forest); }
+    .btn-outline:hover { background: var(--sage); }
+    .btn-sm { padding: 7px 13px; font-size: 0.84rem; }
+
+    /* Hero */
+    .hero {
+      padding: 44px 0 32px; display: grid; grid-template-columns: 1.2fr 0.8fr;
+      gap: 32px; align-items: center;
+    }
+    .eyebrow {
+      display: inline-block; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.08em;
+      text-transform: uppercase; color: var(--forest-mid); background: var(--sage);
+      padding: 4px 10px; border-radius: 99px; margin-bottom: 14px;
+    }
+    .hero h1 { font-size: clamp(2.1rem, 4vw, 3rem); line-height: 1.1; margin: 0 0 14px; }
+    .hero p { color: var(--muted); font-size: 1.03rem; margin: 0 0 22px; max-width: 540px; }
+    .hero-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow);
+    }
+    .hero-card h3 { margin: 0 0 8px; font-size: 1.05rem; }
+    .hero-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+    .hero-stat { background: var(--surface-alt); padding: 12px; border-radius: 10px; }
+    .hero-stat strong { display: block; font-size: 1.3rem; color: var(--forest); font-family: Georgia, serif; }
+    .hero-stat span { font-size: 0.8rem; color: var(--muted); }
+
+    /* Quick Guide Band */
+    .guide-band { background: var(--forest); color: #F4F7F5; padding: 36px 0; margin: 20px 0 32px; }
+    .guide-band h2 { color: #FFFFFF; margin: 0 0 6px; font-size: 1.6rem; }
+    .guide-band > .container > p { color: #C9D8D0; margin: 0 0 22px; font-size: 0.95rem; }
+    .steps-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; }
+    .step-card {
+      background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 12px; padding: 15px;
+    }
+    .step-num {
+      display: inline-flex; width: 26px; height: 26px; border-radius: 50%;
+      background: #D8E4DD; color: var(--forest); font-weight: 700; font-size: 0.82rem;
+      align-items: center; justify-content: center; margin-bottom: 10px;
+    }
+    .step-card h3 { color: #FFFFFF; font-size: 0.98rem; margin: 0 0 6px; font-family: inherit; }
+    .step-card p { margin: 0; font-size: 0.85rem; color: #D5E2DB; }
+
+    /* Lab Navigation */
+    .lab-section { padding: 12px 0 36px; }
+    .group-header { display: flex; align-items: baseline; gap: 10px; margin: 18px 0 8px; flex-wrap: wrap; }
+    .group-header h3 {
+      margin: 0; font-size: 0.92rem; font-family: inherit;
+      text-transform: uppercase; letter-spacing: 0.06em; color: var(--forest);
+    }
+    .group-header span { font-size: 0.82rem; color: var(--muted); }
+    .tab-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+    .tab-btn {
+      background: var(--surface); border: 1px solid var(--border); color: var(--text);
+      padding: 8px 13px; border-radius: 8px; font-size: 0.85rem; font-weight: 600;
+      cursor: pointer; transition: all 0.15s ease;
+    }
+    .tab-btn:hover { border-color: var(--forest-mid); background: var(--surface-alt); }
+    .tab-btn.active { background: var(--forest); color: #FFFFFF; border-color: var(--forest); }
+
+    /* Simulator Panels */
+    .sim-panel {
+      display: none; background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 24px; margin-top: 18px; box-shadow: var(--shadow);
+    }
+    .sim-panel.active { display: block; }
+    .sim-head {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start;
+      gap: 12px; border-bottom: 1px solid var(--border); padding-bottom: 14px; margin-bottom: 20px;
+    }
+    .sim-head h2 { margin: 0 0 4px; font-size: 1.5rem; }
+    .sim-head p { margin: 0; color: var(--muted); font-size: 0.92rem; }
+    .syllabus-badge {
+      font-size: 0.78rem; font-weight: 700; color: var(--forest);
+      background: var(--sage); padding: 4px 10px; border-radius: 6px; white-space: nowrap;
+    }
+
+    .sim-layout { display: grid; grid-template-columns: 320px 1fr; gap: 22px; align-items: start; }
+    .left-col { display: flex; flex-direction: column; gap: 14px; }
+    .controls-box, .quiz-box, .reasoning-box {
+      background: var(--surface-alt); border: 1px solid var(--border);
+      border-radius: 12px; padding: 15px;
+    }
+    .control-group { margin-bottom: 13px; }
+    .control-group:last-child { margin-bottom: 0; }
+    .control-group label {
+      display: flex; justify-content: space-between; font-size: 0.85rem;
+      font-weight: 600; margin-bottom: 6px; color: var(--text);
+    }
+    .control-group label strong { color: var(--forest); }
+    input[type="range"] { width: 100%; accent-color: var(--forest); cursor: pointer; }
+    select, input[type="number"], input[type="text"] {
+      width: 100%; padding: 8px 10px; border-radius: 8px;
+      border: 1px solid var(--border); background: #FFFFFF; font-size: 0.88rem; color: var(--text);
+    }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+
+    /* Enhanced 3-Question Quiz Box */
+    .quiz-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .quiz-head strong.title { margin: 0; }
+    .quiz-score {
+      font-size: 0.75rem; font-weight: 700; color: var(--forest);
+      background: var(--sage); padding: 2px 8px; border-radius: 99px;
+    }
+    .quiz-prompt { font-size: 0.84rem; margin: 0 0 10px; color: var(--text); min-height: 40px; }
+    .quiz-nav { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; gap: 6px; }
+    .quiz-dots { display: flex; gap: 5px; }
+    .q-dot {
+      width: 9px; height: 9px; border-radius: 50%; background: var(--border);
+      display: inline-block;
+    }
+    .q-dot.active { background: var(--forest); transform: scale(1.15); }
+    .q-dot.correct { background: #2D6A4F; }
+    .q-dot.wrong { background: var(--terra); }
+    .quiz-feedback { font-size: 0.82rem; margin-top: 8px; font-weight: 600; line-height: 1.4; }
+    .quiz-feedback.ok { color: var(--forest); }
+    .quiz-feedback.bad { color: var(--terra); }
+
+    .metrics-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+      gap: 10px; margin-bottom: 14px;
+    }
+    .metric-card {
+      background: var(--surface-alt); border: 1px solid var(--border);
+      border-radius: 10px; padding: 11px 12px;
+    }
+    .metric-label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); font-weight: 600; }
+    .metric-val { font-size: 1.3rem; font-weight: 700; color: var(--forest); font-family: Georgia, serif; margin-top: 2px; }
+    .metric-val.alert { color: var(--terra); }
+
+    .explain-box {
+      background: #F4F7F5; border-left: 4px solid var(--forest);
+      border-radius: 0 10px 10px 0; padding: 12px 15px; margin-top: 14px; font-size: 0.89rem;
+    }
+    .explain-box strong.title, .reasoning-box strong.title, .quiz-box strong.title {
+      display: block; font-size: 0.76rem; text-transform: uppercase;
+      letter-spacing: 0.06em; color: var(--forest); margin-bottom: 6px;
+    }
+    .reasoning-box { background: #FFFFFF; margin-top: 12px; font-size: 0.88rem; }
+    .reasoning-box ol { margin: 0 0 10px; padding-left: 18px; }
+    .reasoning-box li { margin-bottom: 4px; }
+    .eval-note { border-top: 1px solid var(--border); padding-top: 8px; color: var(--muted); font-size: 0.85rem; }
+
+    canvas {
+      width: 100%; height: 280px; display: block;
+      background: #FFFFFF; border: 1px solid var(--border); border-radius: 10px;
+    }
+    .legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 0.8rem; color: var(--muted); margin-top: 8px; }
+    .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; vertical-align: middle; }
+
+    .log-wrap { max-height: 190px; overflow-y: auto; border: 1px solid var(--border); border-radius: 10px; margin-top: 14px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+    th, td { padding: 7px 10px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { background: var(--surface-alt); position: sticky; top: 0; color: var(--forest); font-weight: 700; }
+
+    /* Summary Notes Hub */
+    .notes-section {
+      padding: 36px 0 42px;
+      border-top: 1px solid var(--border);
+    }
+    .notes-head {
+      display: flex; flex-wrap: wrap; justify-content: space-between;
+      align-items: flex-end; gap: 14px; margin-bottom: 20px;
+    }
+    .notes-head h2 { margin: 0 0 4px; font-size: 1.75rem; }
+    .notes-head p { margin: 0; color: var(--muted); font-size: 0.93rem; }
+    .filter-bar { display: flex; flex-wrap: wrap; gap: 8px; }
+    .filter-btn {
+      background: var(--surface); border: 1px solid var(--border); color: var(--text);
+      padding: 7px 14px; border-radius: 99px; font-size: 0.84rem; font-weight: 600;
+      cursor: pointer; transition: all 0.15s ease;
+    }
+    .filter-btn:hover { background: var(--surface-alt); border-color: var(--forest-mid); }
+    .filter-btn.active { background: var(--forest); color: #FFFFFF; border-color: var(--forest); }
+
+    .notes-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px; }
+    details.note-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; padding: 14px 16px; transition: box-shadow 0.15s ease;
+    }
+    details.note-card[open] { box-shadow: var(--shadow); border-color: var(--sage); }
+    details.note-card summary {
+      font-weight: 700; cursor: pointer; color: var(--forest); font-size: 0.95rem;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; list-style: none;
+    }
+    details.note-card summary::-webkit-details-marker { display: none; }
+    .note-tag {
+      font-size: 0.7rem; font-weight: 700; text-transform: uppercase;
+      padding: 2px 7px; border-radius: 6px; background: var(--sage); color: var(--forest);
+      flex-shrink: 0;
+    }
+    .note-tag.ib { background: #F9EBE7; color: var(--terra); }
+    .note-body { margin-top: 10px; font-size: 0.86rem; color: var(--text); border-top: 1px solid var(--border); padding-top: 10px; }
+    .note-body p { margin: 0 0 8px; }
+    .note-body p strong { color: var(--forest); }
+    .note-formula {
+      background: var(--surface-alt); border-radius: 8px; padding: 7px 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.8rem;
+      color: var(--forest); margin: 6px 0 8px;
+    }
+
+    /* FAQ */
+    .faq-section { padding: 18px 0 60px; }
+    .faq-section h2 { font-size: 1.65rem; margin: 0 0 14px; }
+    details.faq-item {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 10px; padding: 13px 18px; margin-bottom: 10px;
+    }
+    details.faq-item summary { font-weight: 600; cursor: pointer; color: var(--forest); font-size: 0.95rem; }
+    details.faq-item p { margin: 9px 0 0; color: var(--muted); font-size: 0.89rem; }
+
+    footer {
+      border-top: 1px solid var(--border); padding: 24px 0 36px;
+      text-align: center; font-size: 0.85rem; color: var(--muted);
+    }
+    footer button.link-btn {
+      background: none; border: none; color: var(--forest); font-weight: 600;
+      cursor: pointer; text-decoration: underline; font-size: 0.85rem; padding: 0 4px;
+    }
+
+    /* Feedback Modal */
+    .modal-backdrop {
+      display: none; position: fixed; inset: 0; background: rgba(15, 61, 46, 0.45);
+      z-index: 120; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+      max-width: 440px; width: 100%; padding: 24px; box-shadow: 0 18px 48px rgba(15,61,46,0.22);
+    }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .modal-head h3 { margin: 0; font-size: 1.3rem; }
+    .close-btn {
+      background: none; border: none; font-size: 1.4rem; color: var(--muted);
+      cursor: pointer; line-height: 1; padding: 4px;
+    }
+
+    /* Floating Fox Study Assistant */
+    .fox-fab {
+      position: fixed; right: 22px; bottom: 22px; z-index: 95;
+      background: var(--forest); color: #FFFFFF; border: 2px solid #FFFFFF;
+      border-radius: 999px; padding: 10px 18px 10px 12px;
+      display: inline-flex; align-items: center; gap: 9px;
+      font-weight: 700; font-size: 0.9rem; cursor: pointer;
+      box-shadow: 0 10px 26px rgba(15, 61, 46, 0.28);
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+    .fox-fab:hover { background: var(--forest-mid); transform: translateY(-2px); }
+    .fox-avatar {
+      width: 32px; height: 32px; border-radius: 50%;
+      background: #F4F7F5; display: inline-flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .fox-drawer {
+      display: none; position: fixed; right: 22px; bottom: 84px; z-index: 96;
+      width: 340px; max-width: calc(100vw - 32px); max-height: 490px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; box-shadow: 0 16px 42px rgba(15, 61, 46, 0.22);
+      flex-direction: column; overflow: hidden;
+    }
+    .fox-drawer.open { display: flex; }
+    .fox-header {
+      background: var(--forest); color: #FFFFFF; padding: 12px 14px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .fox-header-info { display: flex; align-items: center; gap: 10px; }
+    .fox-header-info strong { display: block; font-size: 0.95rem; }
+    .fox-header-info small { font-size: 0.72rem; color: #C9D8D0; display: block; }
+    .fox-messages {
+      padding: 12px; overflow-y: auto; flex: 1; background: var(--bg);
+      display: flex; flex-direction: column; gap: 8px; font-size: 0.85rem;
+    }
+    .msg { padding: 9px 12px; border-radius: 12px; max-width: 88%; line-height: 1.45; }
+    .msg.fox { background: var(--surface); border: 1px solid var(--border); align-self: flex-start; color: var(--text); }
+    .msg.user { background: var(--forest); color: #FFFFFF; align-self: flex-end; }
+    .fox-chips {
+      display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 12px;
+      background: var(--surface); border-top: 1px solid var(--border);
+    }
+    .chip {
+      font-size: 0.75rem; font-weight: 600; color: var(--forest);
+      background: var(--sage); border: none; border-radius: 99px;
+      padding: 5px 10px; cursor: pointer;
+    }
+    .chip:hover { background: #C4D6CC; }
+    .fox-input-row {
+      display: flex; gap: 6px; padding: 10px 12px;
+      background: var(--surface); border-top: 1px solid var(--border);
+    }
+    .fox-input-row input { flex: 1; padding: 8px 10px; font-size: 0.84rem; }
+
+    @media (max-width: 880px) {
+      .hero { grid-template-columns: 1fr; }
+      .sim-layout { grid-template-columns: 1fr; }
+      .nav-links { display: none; }
+      .notes-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="container nav">
+      <a href="#" class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M50 12 L22 68 L34 68 L50 35 L66 68 L78 68 Z" fill="#0F3D2E"/>
+            <rect x="33" y="72" width="8" height="14" rx="1.5" fill="#0F3D2E"/>
+            <rect x="46" y="64" width="8" height="22" rx="1.5" fill="#0F3D2E"/>
+            <rect x="59" y="54" width="8" height="32" rx="1.5" fill="#0F3D2E"/>
+            <path d="M14 78 Q46 58 76 30" stroke="#0F3D2E" stroke-width="6" stroke-linecap="round"/>
+            <path d="M63 29 L82 24 L76 43 Z" fill="#0F3D2E"/>
+          </svg>
+        </span>
+        Mispriced-lab
+      </a>
+      <nav class="nav-links">
+        <a href="#lab">12 Simulators</a>
+        <a href="#notes">Summary Notes</a>
+        <a href="#faq">FAQ</a>
+        <button class="link-btn" id="openFeedbackNav">Feedback</button>
+        <a href="#lab" class="btn btn-sm">Launch Lab</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div>
+        <span class="eyebrow">IGCSE 0455 &amp; IB Economics Lab</span>
+        <h1>Economic theory, tested interactively.</h1>
+        <p>
+          Explore 12 live browser simulations with 3-question exam challenges,
+          a filterable <strong>Summary Notes</strong> revision hub, step-by-step exam reasoning,
+          and an offline Fox Study Tutor.
+        </p>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <a href="#lab" class="btn">Explore Simulators &rarr;</a>
+          <a href="#notes" class="btn btn-outline">Summary Notes</a>
+        </div>
+      </div>
+      <div class="hero-card">
+        <h3>What's Inside the Lab</h3>
+        <p style="font-size:0.88rem; color:var(--muted); margin:0;">
+          Zero external libraries or API keys. Every chart, quiz, note card, and tutor reply runs locally in your browser.
+        </p>
+        <div class="hero-stats">
+          <div class="hero-stat"><strong>12</strong><span>IGCSE &amp; IB Modules</span></div>
+          <div class="hero-stat"><strong>36</strong><span>Exam Quiz Questions</span></div>
+          <div class="hero-stat"><strong>12</strong><span>Summary Note Cards</span></div>
+          <div class="hero-stat"><strong>Fox</strong><span>Offline Study Tutor</span></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <section id="guide" class="guide-band">
+    <div class="container">
+      <h2>Quick Start: How Mispriced-lab Works</h2>
+      <p>Four simple steps to turn textbook diagrams into full-mark exam answers.</p>
+      <div class="steps-grid">
+        <div class="step-card">
+          <div class="step-num">1</div>
+          <h3>Pick a Syllabus Tab</h3>
+          <p>Start with <strong>IGCSE Economics (0455)</strong> for core micro &amp; macro, or jump to <strong>IB Economics (SL/HL)</strong> for behavioral bias, game theory, and trade.</p>
+        </div>
+        <div class="step-card">
+          <div class="step-num">2</div>
+          <h3>Adjust Policies &amp; Biases</h3>
+          <p>Drag sliders for taxes, tariffs, interest rates, elasticity, or anchoring strength to shock the equilibrium.</p>
+        </div>
+        <div class="step-card">
+          <div class="step-num">3</div>
+          <h3>Drill the 3-Question Quiz</h3>
+          <p>Every tab now includes a <strong>3-question Quick Exam Challenge</strong> with instant grading and worked steps.</p>
+        </div>
+        <div class="step-card">
+          <div class="step-num">4</div>
+          <h3>Review Summary Notes</h3>
+          <p>Scroll to the <strong>Summary Notes</strong> hub to filter by IGCSE or IB and jump straight back into any simulator.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="lab" class="container lab-section">
+    <div class="group-header">
+      <h3>Group 1 &mdash; IGCSE Economics (0455)</h3>
+      <span>Core Micro, Market Structures &amp; Macroeconomics</span>
+    </div>
+    <div class="tab-bar" role="tablist">
+      <button class="tab-btn active" data-tab="tab-pc">1. Price Controls</button>
+      <button class="tab-btn" data-tab="tab-tax">2. Taxes &amp; Subsidies</button>
+      <button class="tab-btn" data-tab="tab-ext">3. Externalities</button>
+      <button class="tab-btn" data-tab="tab-el">4. Elasticities</button>
+      <button class="tab-btn" data-tab="tab-mono">5. Monopoly vs Comp.</button>
+      <button class="tab-btn" data-tab="tab-mon">6. Monetary Policy</button>
+      <button class="tab-btn" data-tab="tab-mult">7. Keynesian Multiplier</button>
+      <button class="tab-btn" data-tab="tab-fx">8. Exchange Rates</button>
+    </div>
+
+    <div class="group-header">
+      <h3>Group 2 &mdash; IB Economics (SL &amp; HL)</h3>
+      <span>Behavioral Economics, Game Theory, Commons &amp; Trade</span>
+    </div>
+    <div class="tab-bar" role="tablist">
+      <button class="tab-btn" data-tab="tab-beh">9. Behavioral Biases</button>
+      <button class="tab-btn" data-tab="tab-oli">10. Oligopoly &amp; PD</button>
+      <button class="tab-btn" data-tab="tab-com">11. Tragedy of Commons</button>
+      <button class="tab-btn" data-tab="tab-tar">12. Tariffs &amp; Trade</button>
+    </div>
+
+    <!-- 1. PRICE CONTROLS -->
+    <div id="tab-pc" class="sim-panel active">
+      <div class="sim-head">
+        <div><h2>Price Controls (Ceilings &amp; Floors)</h2><p>See how binding maximum or minimum prices create persistent shortages or surpluses and Deadweight Loss.</p></div>
+        <span class="syllabus-badge">IGCSE 2.11 / IB 2.7</span>
+      </div>
+      <div class="sim-layout">
+        <div class="left-col">
+          <div class="controls-box">
+            <div class="control-group"><label for="pcType">Control Type</label><select id="pcType"><option value="none">None (Free Market)</option><option value="ceiling" selected>Maximum Price (Ceiling)</option><option value="floor">Minimum Price (Floor)</option></select></div>
+            <div class="control-group"><label>Controlled Price <strong id="pcPriceLbl">$35</strong></label><input type="range" id="pcPrice" min="15" max="85" value="35" /></div>
+            <p style="font-size:0.8rem; color:var(--muted); margin:0;">Free-market equilibrium: <strong>P* = $50, Q* = 50</strong>.</p>
+          </div>
+          <div class="quiz-box" id="quiz-pc"></div>
+        </div>
+        <div>
+          <div class="metrics-grid">
+            <div class="metric-card"><div class="metric-label">Qty Demanded</div><div class="metric-val" id="pcQd">65</div></div>
+            <div class="metric-card"><div class="metric-label">Qty Supplied</div><div class="metric-val" id="pcQs">35</div></div>
+            <div class="metric-card"><div class="metric-label" id="pcGapLbl">Shortage</div><div class="metric-val alert" id="pcGap">30 units</div></div>
+            <div class="metric-card"><div class="metric-label">Deadweight Loss</div><div class="metric-val alert" id="pcDwl">$225</div></div>
+          </div>
+          <canvas id="cv-pc" width="680" height="280"></canvas>
+          <div class="legend"><span><span class="dot" style="background:#0F3D2E;"></span>Demand</span><span><span class="dot" style="background:#4B7F69;"></span>Supply</span><span><span class="dot" style="background:#B4533C;"></span>Price Control / DWL</span></div>
+          <div class="explain-box" id="pcExplain"></div>
+          <div class="reasoning-box" id="pcReason"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. TAXES & SUBSIDIES -->
+    <div id="tab-tax" class="sim-panel">
+      <div class="sim-head">
+        <div><h2>Indirect Taxes &amp; Subsidies</h2><p>Shift the supply curve vertically and inspect how burden/benefit splits between consumers and producers.</p></div>
+        <span class="syllabus-badge">IGCSE 2.11 / IB 2.7</span>
+      </div>
+      <div class="sim-layout">
+        <div class="left-col">
+          <div class="controls-box">
+            <div class="control-group"><label for="taxMode">Policy</label><select id="taxMode"><option value="tax" selected>Per-Unit Indirect Tax</option><option value="sub">Per-Unit Subsidy</option></select></div>
+            <div class="control-group"><label>Amount per Unit <strong id="taxAmtLbl">$16</strong></label><input type="range" id="taxAmt" min="0" max="40" value="16" /></div>
+          </div>
+          <div class="quiz-box" id="quiz-tax"></div>
+        </div>
+        <div>
+          <div class="metrics-grid">
+            <div class="metric-card"><div class="metric-label">Consumer Price</div><div class="metric-val" id="taxPc">$58</div></div>
+            <div class="metric-card"><div class="metric-label">New Quantity</div><div class="metric-val" id="taxQ">42</div></div>
+            <div class="metric-card"><div class="metric-label" id="taxRevLbl">Tax Revenue</div><div class="metric-val" id="taxRev">$672</div></div>
+            <div class="metric-card"><div class="metric-label">Deadweight Loss</div><div class="metric-val alert" id="taxDwl">$64</div></div>
+          </div>
+          <canvas id="cv-tax" width="680" height="280"></canvas>
+          <div class="explain-box" id="taxExplain"></div>
+          <div class="reasoning-box" id="taxReason"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. EXTERNALITIES -->
+    <div id="tab-ext" class="sim-panel">
+      <div class="sim-head">
+        <div><h2>Negative Externalities (MSC vs MPC)</h2><p>Compare the free-market outcome against the socially optimal quantity when pollution creates external costs.</p></div>
+        <span class="syllabus-badge">IGCSE 2.10 / IB 2.8</span>
+      </div>
+      <div class="sim-layout">
+        <div class="left-col">
+          <div class="controls-box">
+            <div class="control-group"><label>External Cost per Unit <strong id="extCostLbl">$20</strong></label><input type="range" id="extCost" min="0" max="40" value="20" /></div>
+          </div>
+          <div class="quiz-box" id="quiz-ext"></div>
+        </div>
+        <div>
+          <div class="metrics-grid">
+            <div class="metric-card"><div class="metric-label">Market Qty (Qm)</div><div class="metric-val" id="extQm">50</div></div>
+            <div class="metric-card"><div class="metric-label">Social Opt Qty (Q*)</div><div class="metric-val" id="extQo">40</div></div>
+            <div class="metric-card"><div class="metric-label">Overproduction</div><div class="metric-val alert" id="extOver">10 units</div></div>
+            <div class="metric-card"><div class="metric-label">Welfare Loss</div><div class="metric-val alert" id="extDwl">$100</div></div>
+          </div>
+          <canvas id="cv-ext" width="680" height="280"></canvas>
+          <div class="explain-box" id="extExplain"></div>
+          <div class="reasoning-box" id="extReason"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. ELASTICITIES -->
+    <div id="tab-el" class="sim-panel">
+      <div class="sim-head">
+        <div><h2>Price Elasticity of Demand (PED)</h2><p>Test how a supply shock or tax changes equilibrium price vs. quantity depending on demand steepness.</p></div>
+        <span class="syllabus-badge">IGCSE 2.7 / IB 2.5</span>
+      </div>
+      <div class="sim-layout">
+        <div class="left-col">
+          <div class="controls-box">
+            <div class="control-group"><label>Demand Steepness (PED) <strong id="elPedLbl">1.0</strong></label><input type="range" id="elSlope" min="3" max="30" value="10" /></div>
+            <div class="control-group"><label>Supply Tax / Shock <strong id="elShockLbl">$15</strong></label><input type="range" id="elShock" min="0" max="35" value="15" /></div>
+          </div>
+          <div class="quiz-box" id="quiz-el"></div>
+        </div>
+        <div>
+          <div class="metrics-grid">
+            <div class="metric-card"><div class="metric-label">New Price</div><div class="metric-val" id="elP">$57.50</div></div>
+            <div class="metric-card"><div class="metric-label">New Quantity</div><div class="metric-val" id="elQ">42.5</div></div>
+            <div class="metric-card"><div class="metric-label">Consumer Share</div><div class="metric-val" id="elShare">50%</div></div>
+            <div class="metric-card"><div class="metric-label">Total Revenue</div><div class="metric-val" id="elRev">$2,444</div></div>
+          </div>
+          <canvas id="cv-el" width="680" height="280"></canvas>
+          <div class="explain-box" id="elExplain"></div>
+          <div class="reasoning-box" id="elReason"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5. MONOPOLY -->
+    <div id="tab-mono" class="sim-panel">
+      <div class="sim-head">
+        <div><h2>Monopoly vs. Perfect Competition</h2><p>Compare allocative efficiency (P = MC) under competition against a profit-maximizing monopolist (MR = MC).</p></div>
+        <span class="syllabus-badge">IGCSE 3.8 / IB 2.11</span>
+      </div>
+      <div class="sim-layout">
+        <div class="left-col">
+          <div class="controls-box">
+            <div class="control-group"><label for="monoMode">Market Structure</label><select id="monoMode"><option value="comp">Perfect Competition (P = MC)</option><option value="mono" selected>Monopoly (MR = MC)</option></select></div>
+            <div class="control-group"><label>Marginal Cost (MC) <strong id="monoMcLbl">$20</strong></label><input type="range" id="monoMc" min="10" max="50" value="20" /></div>
+          </div>
+          <div class="quiz-box" id="quiz-mono"></div>
+        </div>
+        <div>
+          <div class="metrics-grid">
+            <div class="metric-card"><div class="metric-label">Price Charged</div><div class="metric-val" id="monoP">$60</div></div>
+            <div class="metric-card"><div class="metric-label">Output (Q)</div><div class="metric-val" id="monoQ">40</div></div>
+            <div class="metric-card"><div class="metric-label">Abnormal Profit</div><div class="metric-val" id="monoProf">$1,600</div></div>
+            <div class="metric-card"><div class="metric-label">Deadweight Loss</div><div class="metric-val alert" id="monoDwl">$800</div></div>
+          </div>
+          <canvas id="cv-mono" width="680" height="280"></canvas>
+          <div class="explain-box" id="monoExplain"></div>
+          <div class="reasoning-box" id="monoReason"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 6. MONETARY POLICY -->
+    <div id="tab-mon" class="sim-panel">
+      <div class="sim-head">
+        <div><h2>Monetary Policy &amp; Interest Rates</h2><p>Act as the Central Bank: raise or cut the base interest rate to influence AD, inflation, GDP, and unemployment.</p></div>
+        <span class="syllabus-badge">IGCSE 4.4 / IB 3.5</span>
+      </div>
+      <div class="sim-layout">
+        <div class="left-col">
+          <div class="controls-box">
+            <div class="control-group"><label>Base Interest Rate <strong id="monRateLbl">4.0%</strong></label><input type="range" id="monRate" min="0.5" max="10" step="0.5" value="4.0" /></div>
+          </div>
+          <div class="quiz-box" id="quiz-mon"></div>
+        </div>
+        <div>
+          <div class="metrics-grid">
+            <div class="metric-card"><div class="metric-label">Real GDP Index</div><div class="metric-val" id="monGdp">100.0</div></div>
+            <div class="metric-card"><div class="metric-label">Inflation Rate</div><div class="metric-val" id="monInf">2.0%</div></div>
+            <div class="metric-card"><div class="metric-label">Unemployment</div><div class="metric-val" id="monUnemp">4.5%</div></div>
+            <div class="metric-card"><div class="metric-label">Policy Stance</div><div class="metric-val" id="monStance" style="font-size:1.05rem;">Neutral</div></div>
+          </div>
+          <canvas id="cv-mon" width="680" height="280"></canvas>
+          <div class="explain-box" id="monExplain"></div>
+          <div class="reasoning-box" id="monReason"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 7. MULTIPLIER -->
+    <div id="tab-mult" class="sim-panel">
+      <div class="sim-head">
+        <div><h2>Keynesian Multiplier (Fiscal Policy)</h2><p>Watch an initial government spending injection ripple through the economy across spending rounds.</p></div>
+        <span class="syllabus-badge">IGCSE 4.3 / IB 3.6</span>
+      </div>
+      <div class="sim-layout">
+        <div class="left-col">
+          <div class="controls-box">
+            <div class="control-group"><label>Gov. Spending Injection <strong id="multInjLbl">$100M</strong></label><input type="range" id="multInj" min="20" max="300" step="10" value="100" /></div>
+            <div class="control-group"><label>MPC <strong id="multMpcLbl">0.70</strong></label><input type="range" id="multMpc" min="0.1" max="0.9" step="0.05" value="0.7" /></div>
+          </div>
+          <div class="quiz-box" id="quiz-mult"></div>
+        </div>
+        <div>
+          <div class="metrics-grid">
+            <div class="metric-card"><div class="metric-label">Multiplier (k)</div><div class="metric-val" id="multK">3.33&times;</div></div>
+            <div class="metric-card"><div class="metric-label">Initial Injection</div><div class="metric-val" id="multInit">$100M</div></div>
+            <div class="metric-card"><div class="metric-label">Total GDP Impact</div><div class="metric-val" id="multTot">$333M</div></div>
+            <div class="metric-card"><div class="metric-label">Leakage Rate</div><div class="metric-val" id="multLeak">30%</div></div>
+          </div>
+          <canvas id="cv-mult" width="680" height="280"></canvas>
+          <div class="explain-box" id="multExplain"></div>
+          <div class="reasoning-box" id="multReason"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 8. EXCHANGE RATES -->
+    <div id="tab-fx" class="sim-panel">
+      <div class="sim-head">
+        <div><h2>Floating Exchange Rates</h2><p>Shift demand for the domestic currency (exports/interest rates) or supply (imports) to see appreciation or depreciation.</p></div>
+        <span class="syllabus-badge">IGCSE 6.3 / IB 4.5</span>
+      </div>
+      <div class="sim-layout">
+        <div class="left-col">
+          <div class="controls-box">
+            <div class="control-group"><label>Export / Inflow Demand <strong id="fxDmdLbl">0</strong></label><input type="range" id="fxDmd" min="-25" max="25" value="0" /></div>
+            <div class="control-group"><label>Import / Outflow Supply <strong id="fxSupLbl">0</strong></label><input type="range" id="fxSup" min="-25" max="25" value="0" /></div>
+          </div>
+          <div class="quiz-box" id="quiz-fx"></div>
+        </div>
+        <div>
+          <div class="metrics-grid">
+            <div class="metric-card"><div class="metric-label">Exchange Rate</div><div class="metric-val" id="fxRate">$1.20</div></div>
+            <div class="metric-card"><div class="metric-label">Change vs Base</div><div class="metric-val" id="fxChg">0.0%</div></div>
+            <div class="metric-card"><div class="metric-label">Currency Status</div><div class="metric-val" id="fxStat" style="font-size:1.05rem;">Stable</div></div>
+          </div>
+          <canvas id="cv-fx" width="680" height="280"></canvas>
+          <div class="explain-box" id="fxExplain"></div>
+          <div class="reasoning-box" id="fxReason"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 9. BEHAVIORAL BIASES -->
+    <div id="tab-beh" class="sim-panel">
+      <div class="sim-head">
+        <div><h2>Behavioral Biases &amp; Zero-Intelligence Lab</h2><p>Compare a zero-intelligence baseline against agents exhibiting anchoring and loss aversion around a $50 equilibrium.</p></div>
+        <span class="syllabus-badge">IB HL 2.4</span>
+      </div>
+      <div class="sim-layout">
+        <div class="left-col">
+          <div class="controls-box">
+            <div class="control-group"><label>Anchoring Strength <strong id="behAnchorLbl">50%</strong></label><input type="range" id="behAnchor" min="0" max="100" value="50" /></div>
+            <div class="control-group"><label>Initial Anchor Price <strong id="behPriceLbl">$75</strong></label><input type="range" id="behPrice" min="20" max="80" value="75" /></div>
+            <div class="control-group"><label>Loss Aversion <strong id="behLossLbl">20%</strong></label><input type="range" id="behLoss" min="0" max="100" value="20" /></div>
+            <div class="btn-row">
+              <button class="btn btn-sm" id="behRunBtn">Run 1 Trial</button>
+              <button class="btn btn-sm btn-outline" id="behMcBtn">50 Trials</button>
+              <button class="btn btn-sm btn-outline" id="behCsvBtn">CSV</button>
+            </div>
+          </div>
+          <div class="quiz-box" id="quiz-beh"></div>
+        </div>
+        <div>
+          <div class="metrics-grid">
+            <div class="metric-card"><div class="metric-label">Avg Biased Price</div><div class="metric-val" id="behAvg">$50.00</div></div>
+            <div class="metric-card"><div class="metric-label">Mispricing Gap</div><div class="metric-val alert" id="behGap">$0.00</div></div>
+            <div class="metric-card"><div class="metric-label">Efficiency</div><div class="metric-val" id="behEff">100%</div></div>
+            <div class="metric-card"><div class="metric-label">Trades</div><div class="metric-val" id="behVol">80/80</div></div>
+          </div>
+          <canvas id="cv-beh" width="680" height="280"></canvas>
+          <div class="legend"><span><span class="dot" style="background:#94A39B;"></span>True Equilibrium ($50)</span><span><span class="dot" style="background:#0F3D2E;"></span>Zero-Intelligence Baseline</span><span><span class="dot" style="background:#B4533C;"></span>Biased Market</span></div>
+          <div class="explain-box" id="behExplain"></div>
+          <div class="reasoning-box" id="behReason"></div>
+          <div class="log-wrap"><table><thead><tr><th>Round</th><th>Baseline</th><th>Biased</th><th>Gap</th><th>Status</th></tr></thead><tbody id="behLogBody"></tbody></table></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 10. OLIGOPOLY -->
+    <div id="tab-oli" class="sim-panel">
+      <div class="sim-head">
+        <div><h2>Oligopoly &amp; the Prisoner's Dilemma</h2><p>Play repeated pricing rounds against a rival firm using a Tit-for-Tat strategy.</p></div>
+        <span class="syllabus-badge">IB HL 2.11</span>
+      </div>
+      <div class="sim-layout">
+        <div class="left-col">
+          <div class="controls-box">
+            <p style="font-size:0.83rem; color:var(--muted); margin-top:0;">Payoffs (You, Rival):<br/>&bull; Both Collude: <strong>$10M, $10M</strong><br/>&bull; You Undercut, Rival Colludes: <strong>$14M, $2M</strong><br/>&bull; Both Undercut: <strong>$5M, $5M</strong></p>
+            <div class="btn-row">
+              <button class="btn btn-sm" id="oliCollude">Collude</button>
+              <button class="btn btn-sm btn-outline" id="oliCheat">Undercut</button>
+              <button class="btn btn-sm btn-outline" id="oliReset">Reset</button>
+            </div>
+          </div>
+          <div class="quiz-box" id="quiz-oli"></div>
+        </div>
+        <div>
+          <div class="metrics-grid">
+            <div class="metric-card"><div class="metric-label">Round</div><div class="metric-val" id="oliRound">0</div></div>
+            <div class="metric-card"><div class="metric-label">Your Profit</div><div class="metric-val" id="oliYou">$0M</div></div>
+            <div class="metric-card"><div class="metric-label">Rival Profit</div><div class="metric-val" id="oliBot">$0M</div></div>
+            <div class="metric-card"><div class="metric-label">Rival Last Move</div><div class="metric-val" id="oliLast" style="font-size:1.05rem;">&mdash;</div></div>
+          </div>
+          <canvas id="cv-oli" width="680" height="250"></canvas>
+          <div class="explain-box" id="oliExplain"></div>
+          <div class="reasoning-box" id="oliReason"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 11. TRAGEDY OF COMMONS -->
+    <div id="tab-com" class="sim-panel">
+      <div class="sim-head">
+        <div><h2>Tragedy of the Commons</h2><p>Simulate a shared fishery over 30 seasons under open access vs. enforceable harvest quotas.</p></div>
+        <span class="syllabus-badge">IB 2.8</span>
+      </div>
+      <div class="sim-layout">
+        <div class="left-col">
+          <div class="controls-box">
+            <div class="control-group"><label for="comPolicy">Governance</label><select id="comPolicy"><option value="open" selected>Open Access (No Rules)</option><option value="quota">Sustainable Quota (Cap = 18/yr)</option></select></div>
+            <div class="control-group"><label>Fishing Boats <strong id="comBoatsLbl">8</strong></label><input type="range" id="comBoats" min="2" max="15" value="8" /></div>
+          </div>
+          <div class="quiz-box" id="quiz-com"></div>
+        </div>
+        <div>
+          <div class="metrics-grid">
+            <div class="metric-card"><div class="metric-label">Final Fish Stock</div><div class="metric-val" id="comStock">0</div></div>
+            <div class="metric-card"><div class="metric-label">Total Harvest</div><div class="metric-val" id="comCatch">0</div></div>
+            <div class="metric-card"><div class="metric-label">Status</div><div class="metric-val" id="comStatus" style="font-size:1.05rem;">Collapsed</div></div>
+          </div>
+          <canvas id="cv-com" width="680" height="280"></canvas>
+          <div class="explain-box" id="comExplain"></div>
+          <div class="reasoning-box" id="comReason"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 12. TARIFFS -->
+    <div id="tab-tar" class="sim-panel">
+      <div class="sim-head">
+        <div><h2>Tariffs &amp; Protectionism</h2><p>Raise an import tariff above the $30 world price to measure domestic output gains, revenue, and Deadweight Loss.</p></div>
+        <span class="syllabus-badge">IGCSE 6.2 / IB 4.2</span>
+      </div>
+      <div class="sim-layout">
+        <div class="left-col">
+          <div class="controls-box">
+            <div class="control-group"><label>Import Tariff / Unit <strong id="tarAmtLbl">$10</strong></label><input type="range" id="tarAmt" min="0" max="20" value="10" /></div>
+          </div>
+          <div class="quiz-box" id="quiz-tar"></div>
+        </div>
+        <div>
+          <div class="metrics-grid">
+            <div class="metric-card"><div class="metric-label">Tariff Price</div><div class="metric-val" id="tarP">$40</div></div>
+            <div class="metric-card"><div class="metric-label">Imports Left</div><div class="metric-val" id="tarImp">20</div></div>
+            <div class="metric-card"><div class="metric-label">Tariff Revenue</div><div class="metric-val" id="tarRev">$200</div></div>
+            <div class="metric-card"><div class="metric-label">Deadweight Loss</div><div class="metric-val alert" id="tarDwl">$100</div></div>
+          </div>
+          <canvas id="cv-tar" width="680" height="280"></canvas>
+          <div class="explain-box" id="tarExplain"></div>
+          <div class="reasoning-box" id="tarReason"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SUMMARY NOTES HUB -->
+  <section id="notes" class="container notes-section">
+    <div class="notes-head">
+      <div>
+        <h2>Summary Notes &amp; Formula Hub</h2>
+        <p>Concise topic-by-topic revision cards for both IGCSE (0455) and IB Economics (SL/HL).</p>
+      </div>
+      <div class="filter-bar">
+        <button class="filter-btn active" data-filter="all">All (12)</button>
+        <button class="filter-btn" data-filter="igcse">IGCSE (0455)</button>
+        <button class="filter-btn" data-filter="ib">IB (SL/HL)</button>
+      </div>
+    </div>
+    <div class="notes-grid" id="notesGrid"></div>
+  </section>
+
+  <section id="faq" class="container faq-section">
+    <h2>Frequently Asked Questions</h2>
+    <details class="faq-item">
+      <summary>Why is the Fox Study Assistant offline?</summary>
+      <p>GitHub Pages hosts static HTML files, so storing a live AI API key in client-side code would expose it publicly. Our Fox Tutor uses a safe, zero-key, context-aware rule engine that instantly recognizes whichever of the 12 tabs you are viewing.</p>
+    </details>
+    <details class="faq-item">
+      <summary>How can I suggest a new simulator or report a bug?</summary>
+      <p>Click <strong>Feedback</strong> in the header or footer to open a pre-filled GitHub Issue on the <strong>Mispriced-lab</strong> repository.</p>
+    </details>
+  </section>
+
+  <footer>
+    <div class="container">
+      Mispriced-lab &mdash; Interactive Economics &amp; Bounded Rationality Portfolio Project &bull;
+      <button class="link-btn" id="openFeedbackFooter">Report a Bug / Request a Feature</button>
+    </div>
+  </footer>
+
+  <!-- FEEDBACK MODAL -->
+  <div class="modal-backdrop" id="feedbackModal" role="dialog" aria-modal="true" aria-labelledby="fbModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="fbModalTitle">Feedback &amp; Requests</h3>
+        <button class="close-btn" id="closeFeedbackBtn" aria-label="Close modal">&times;</button>
+      </div>
+      <p style="font-size:0.89rem; color:var(--muted); margin:0 0 14px;">
+        Found a bug, a typo in an explanation, or want a new IGCSE/IB simulation added? Open a quick issue directly on GitHub—zero forms or tracking required.
+      </p>
+      <div class="control-group">
+        <label for="fbCategory">Issue Category</label>
+        <select id="fbCategory">
+          <option value="[Feature Request] ">Feature Request / New Simulation</option>
+          <option value="[Bug Report] ">Bug Report / Chart Issue</option>
+          <option value="[Syllabus Fix] ">Content / Syllabus Explanation Fix</option>
+        </select>
+      </div>
+      <div class="control-group">
+        <label for="fbTitle">Short Summary (optional)</label>
+        <input type="text" id="fbTitle" placeholder="e.g. Add Phillips Curve simulator" />
+      </div>
+      <div class="btn-row" style="margin-top:16px;">
+        <a id="fbSubmitLink" class="btn" href="https://github.com/projectanalytic-pankaroong/Mispriced-lab/issues/new" target="_blank" rel="noopener" style="width:100%;">
+          Open on GitHub Issues &rarr;
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- FLOATING FOX STUDY ASSISTANT -->
+  <button class="fox-fab" id="foxFab" aria-label="Open Fox Study Assistant">
+    <span class="fox-avatar" aria-hidden="true">
+      <svg viewBox="0 0 64 64" width="26" height="26" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <polygon points="10,12 25,24 14,38" fill="#C95E2E"/>
+        <polygon points="54,12 39,24 50,38" fill="#C95E2E"/>
+        <polygon points="14,17 22,24 16,32" fill="#F8F9F7"/>
+        <polygon points="50,17 42,24 48,32" fill="#F8F9F7"/>
+        <polygon points="32,56 10,32 22,22 32,26 42,22 54,32" fill="#C95E2E"/>
+        <polygon points="32,56 14,36 25,38 32,48 39,38 50,36" fill="#F8F9F7"/>
+        <circle cx="24" cy="34" r="2.6" fill="#0F3D2E"/>
+        <circle cx="40" cy="34" r="2.6" fill="#0F3D2E"/>
+        <polygon points="32,56 27,48 37,48" fill="#0F3D2E"/>
+      </svg>
+    </span>
+    Ask Fox Tutor
+  </button>
+
+  <div class="fox-drawer" id="foxDrawer" aria-label="Fox Study Assistant Chat">
+    <div class="fox-header">
+      <div class="fox-header-info">
+        <span class="fox-avatar" aria-hidden="true">
+          <svg viewBox="0 0 64 64" width="24" height="24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <polygon points="10,12 25,24 14,38" fill="#C95E2E"/>
+            <polygon points="54,12 39,24 50,38" fill="#C95E2E"/>
+            <polygon points="32,56 10,32 22,22 32,26 42,22 54,32" fill="#C95E2E"/>
+            <polygon points="32,56 14,36 25,38 32,48 39,38 50,36" fill="#F8F9F7"/>
+            <circle cx="24" cy="34" r="2.6" fill="#0F3D2E"/>
+            <circle cx="40" cy="34" r="2.6" fill="#0F3D2E"/>
+            <polygon points="32,56 27,48 37,48" fill="#0F3D2E"/>
+          </svg>
+        </span>
+        <div>
+          <strong>Fox Lab Tutor</strong>
+          <small>Offline &bull; Context-aware for active tab</small>
+        </div>
+      </div>
+      <button class="close-btn" id="closeFoxBtn" style="color:#FFFFFF;" aria-label="Close tutor">&times;</button>
+    </div>
+    <div class="fox-messages" id="foxMessages">
+      <div class="msg fox">Hi! I'm your Fox Tutor. I see which simulator tab you're on—ask me for <strong>evaluation points</strong>, a <strong>real-world example</strong>, or the <strong>formula / DWL</strong>!</div>
+    </div>
+    <div class="fox-chips">
+      <button class="chip" data-q="Explain this graph">Explain graph</button>
+      <button class="chip" data-q="Evaluation points">Evaluation</button>
+      <button class="chip" data-q="Real-world example">Example</button>
+      <button class="chip" data-q="Formula and DWL">Formula / DWL</button>
+    </div>
+    <div class="fox-input-row">
+      <input type="text" id="foxInput" placeholder="Ask about this topic..." />
+      <button class="btn btn-sm" id="foxSendBtn">Send</button>
+    </div>
+  </div>
+
+  <script>
+    // ---------- TAB SWITCHING ----------
+    let activeTabId = 'tab-pc';
+    function openSimTab(tabId) {
+      activeTabId = tabId;
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tabId));
+      document.querySelectorAll('.sim-panel').forEach(p => p.classList.toggle('active', p.id === tabId));
+      document.getElementById('lab').scrollIntoView({ behavior: 'smooth' });
+    }
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => openSimTab(btn.dataset.tab));
+    });
+
+    // ---------- 3-QUESTION EXAM CHALLENGE ENGINE ----------
+    const quizData = {
+      pc: [
+        { q: 'A binding price ceiling of $35 is imposed (P* = $50). What is the shortage in units?', a: 30, msg: 'QD (65) − QS (35) = 30 units shortage.' },
+        { q: 'If a price floor is set at $65 (where QS = 65, QD = 35), what is the surplus in units?', a: 30, msg: 'QS (65) − QD (35) = 30 units surplus.' },
+        { q: 'Is a price ceiling of $60 binding when equilibrium is $50? (1 = Yes, 2 = No)', a: 2, msg: 'A ceiling above equilibrium is non-binding; the market clears at $50.' }
+      ],
+      tax: [
+        { q: 'With a $16 per-unit tax and new quantity of 42, what is total tax revenue ($)?', a: 672, msg: 'Tax Revenue = $16 × 42 = $672.' },
+        { q: 'With a $20 tax, equilibrium quantity falls from 50 to 40. What is the DWL ($)?', a: 100, msg: 'DWL = ½ × $20 × (50 − 40) = $100.' },
+        { q: 'Does a per-unit subsidy shift the Supply curve up (1) or down (2)?', a: 2, msg: 'A subsidy lowers production costs, shifting Supply down/right.' }
+      ],
+      ext: [
+        { q: 'If Qm = 50, Q* = 40, and external cost = $20/unit, what is the welfare loss ($)?', a: 100, msg: '½ × (50 − 40) × $20 = $100.' },
+        { q: 'In a negative production externality, is MSC above (1) or below (2) MPC?', a: 1, msg: 'MSC = MPC + MEC, so MSC lies above MPC.' },
+        { q: 'Does the free market overproduce (1) or underproduce (2) goods with negative externalities?', a: 1, msg: 'Free markets ignore external costs, producing Qm > Q*.' }
+      ],
+      el: [
+        { q: 'When demand is inelastic, who pays the larger share of an indirect tax? (1 = Consumers, 2 = Producers)', a: 1, msg: 'Consumers bear more when demand is steep/inelastic.' },
+        { q: 'If price rises 10% and quantity demanded falls 5%, what is |PED|?', a: 0.5, msg: '|PED| = 5% / 10% = 0.5 (inelastic).' },
+        { q: 'If price is $50 and quantity sold is 40, what is Total Revenue ($)?', a: 2000, msg: 'TR = P × Q = $50 × 40 = $2,000.' }
+      ],
+      mono: [
+        { q: 'At MC = $20, monopoly Q = 40 and P = $60. What is abnormal profit ($)?', a: 1600, msg: 'Profit = ($60 − $20) × 40 = $1,600.' },
+        { q: 'With Qc = 80, Qm = 40, Pm = $60, MC = $20, what is the DWL ($)?', a: 800, msg: 'DWL = ½ × ($60 − $20) × (80 − 40) = $800.' },
+        { q: 'A monopolist maximizes profit where: 1 = P = MC, 2 = MR = MC?', a: 2, msg: 'Profit maximization occurs where MR = MC.' }
+      ],
+      mon: [
+        { q: 'To cool demand-pull inflation, should the central bank raise (1) or cut (2) interest rates?', a: 1, msg: 'Higher rates increase borrowing costs and shift AD left.' },
+        { q: 'Lower interest rates shift Aggregate Demand to the: 1 = Right, 2 = Left?', a: 1, msg: 'Cheaper credit boosts C and I, shifting AD right.' },
+        { q: 'About how many months is the typical monetary policy lag (enter 12)?', a: 12, msg: 'Interest rate changes take roughly 12–18 months to fully affect GDP.' }
+      ],
+      mult: [
+        { q: 'If MPC = 0.8, what is the Keynesian multiplier (k)?', a: 5, msg: 'k = 1 / (1 − 0.8) = 5.' },
+        { q: 'With k = 4 and an injection of $50M, what is total GDP growth ($M)?', a: 200, msg: 'ΔGDP = 4 × $50M = $200M.' },
+        { q: 'If MPC = 0.75, what percentage leaks out each round (MPW %)?', a: 25, msg: 'MPW = 1 − 0.75 = 0.25 (25%).' }
+      ],
+      fx: [
+        { q: 'When a currency appreciates, exports become cheaper (1) or more expensive (2) abroad?', a: 2, msg: 'Foreigners need more of their currency to buy your goods.' },
+        { q: 'A surge in domestic interest rates shifts currency demand: 1 = Right, 2 = Left?', a: 1, msg: 'Hot-money inflows increase demand for the currency.' },
+        { q: 'Does a depreciation make imports cheaper (1) or more expensive (2)?', a: 2, msg: 'A weaker currency buys fewer foreign goods per unit.' }
+      ],
+      beh: [
+        { q: 'In Prospect Theory, losses hurt roughly how many times more than gains?', a: 2, msg: 'Loss aversion coefficient is typically around 2×.' },
+        { q: 'If actual surplus is $800 and max possible surplus is $1,000, what is efficiency (%)?', a: 80, msg: '($800 / $1,000) × 100% = 80%.' },
+        { q: 'Which bias pulls bids toward an initial reference price? (1 = Anchoring, 2 = Free-riding)', a: 1, msg: 'Anchoring pulls valuations toward the starting reference number.' }
+      ],
+      oli: [
+        { q: 'In a one-shot Prisoner’s Dilemma, what is each firm’s Nash Equilibrium profit ($M)?', a: 5, msg: 'Both undercut as their dominant strategy, earning $5M each.' },
+        { q: 'What is the maximum combined cartel profit per round when both collude ($M)?', a: 20, msg: '$10M + $10M = $20M joint profit.' },
+        { q: 'If you undercut and your rival colludes, what is your payoff ($M)?', a: 14, msg: 'Undercutting a colluding rival yields $14M that round.' }
+      ],
+      com: [
+        { q: 'Common-pool resources are rivalrous and: 1 = Excludable, 2 = Non-excludable?', a: 2, msg: 'No one can be easily excluded, encouraging overuse.' },
+        { q: 'Depletion occurs when harvest is greater (1) or less (2) than regeneration?', a: 1, msg: 'Harvest > regeneration drives the stock downward.' },
+        { q: 'In this simulator, what is the annual sustainable quota cap (units/yr)?', a: 18, msg: 'The quota caps total annual catch at 18 units/yr.' }
+      ],
+      tar: [
+        { q: 'With a $10 tariff and 20 imports left, what is government tariff revenue ($)?', a: 200, msg: '$10 × 20 = $200 revenue.' },
+        { q: 'If world price is $30 and a $15 tariff is added, what is the new domestic price ($)?', a: 45, msg: '$30 + $15 = $45.' },
+        { q: 'Does a tariff increase (1) or decrease (2) domestic consumer surplus?', a: 2, msg: 'Higher prices and lower consumption reduce consumer surplus.' }
+      ]
+    };
+
+    const quizState = {};
+    function renderQuiz(key) {
+      if (!quizState[key]) quizState[key] = { idx: 0, results: [null, null, null], lastFb: '', lastCls: '' };
+      const st = quizState[key];
+      const item = quizData[key][st.idx];
+      const score = st.results.filter(r => r === true).length;
+      const box = document.getElementById(`quiz-${key}`);
+      const dots = st.results.map((r, i) => {
+        const cls = i === st.idx ? 'active' : (r === true ? 'correct' : (r === false ? 'wrong' : ''));
+        return `<span class="q-dot ${cls}" title="Q${i+1}"></span>`;
+      }).join('');
+
+      box.innerHTML = `
+        <div class="quiz-head">
+          <strong class="title">Exam Challenge (Q${st.idx + 1}/3)</strong>
+          <span class="quiz-score">Score: ${score}/3</span>
+        </div>
+        <p class="quiz-prompt">${item.q}</p>
+        <div style="display:flex; gap:6px;">
+          <input type="number" id="q-${key}-in" placeholder="Your answer" />
+          <button class="btn btn-sm" id="q-${key}-chk">Check</button>
+        </div>
+        <div class="quiz-feedback ${st.lastCls}" id="q-${key}-fb">${st.lastFb}</div>
+        <div class="quiz-nav">
+          <button class="btn btn-sm btn-outline" id="q-${key}-prev" ${st.idx === 0 ? 'disabled' : ''}>&larr; Prev</button>
+          <div class="quiz-dots">${dots}</div>
+          <button class="btn btn-sm btn-outline" id="q-${key}-next">${st.idx < 2 ? 'Next &rarr;' : 'Restart'}</button>
+        </div>
+      `;
+
+      document.getElementById(`q-${key}-chk`).addEventListener('click', () => {
+        const raw = document.getElementById(`q-${key}-in`).value;
+        const val = Number(raw);
+        if (raw === '' || isNaN(val)) {
+          st.lastFb = 'Enter a number first.'; st.lastCls = 'bad'; renderQuiz(key); return;
+        }
+        if (Math.abs(val - item.a) < 0.1) {
+          st.results[st.idx] = true;
+          st.lastFb = 'Correct! ' + item.msg; st.lastCls = 'ok';
+        } else {
+          st.results[st.idx] = false;
+          st.lastFb = 'Not quite. ' + item.msg; st.lastCls = 'bad';
+        }
+        renderQuiz(key);
+      });
+      document.getElementById(`q-${key}-prev`).addEventListener('click', () => {
+        if (st.idx > 0) { st.idx--; st.lastFb = ''; renderQuiz(key); }
+      });
+      document.getElementById(`q-${key}-next`).addEventListener('click', () => {
+        if (st.idx < 2) { st.idx++; st.lastFb = ''; }
+        else { st.idx = 0; st.results = [null, null, null]; st.lastFb = ''; }
+        renderQuiz(key);
+      });
+    }
+    Object.keys(quizData).forEach(renderQuiz);
+
+    // ---------- SUMMARY NOTES HUB ----------
+    const summaryNotes = [
+      { id: 'tab-pc', level: 'igcse', badge: 'IGCSE 2.11 / IB 2.7', title: '1. Price Controls (Ceilings & Floors)', concept: 'A maximum price (ceiling) is only binding below equilibrium and creates a shortage; a minimum price (floor) is only binding above equilibrium and creates a surplus.', formula: 'Shortage = QD − QS | DWL = ½ × |P* − P| × (Q* − Q traded)', eval: 'Protects target buyers or producers on units traded, but risks black markets, rationing queues, and storage costs.' },
+      { id: 'tab-tax', level: 'igcse', badge: 'IGCSE 2.11 / IB 2.7', title: '2. Indirect Taxes & Subsidies', concept: 'A per-unit indirect tax shifts Supply vertically up (higher costs); a per-unit subsidy shifts Supply vertically down (lower costs).', formula: 'Tax Revenue = Tax/unit × Q | DWL = ½ × Tax × (Q* − Q)', eval: 'Incidence depends on relative PED vs. PES. Indirect taxes are often regressive on lower-income households.' },
+      { id: 'tab-ext', level: 'igcse', badge: 'IGCSE 2.10 / IB 2.8', title: '3. Negative Externalities', concept: 'Third-party costs push MSC above MPC, so free markets overproduce at MPC = MPB instead of the socially optimal MSC = MSB.', formula: 'MSC = MPC + MEC | Welfare Loss = ½ × MEC × (Qm − Q*)', eval: 'Putting an exact dollar value on external costs is hard, so Pigouvian taxes risk over- or under-correcting.' },
+      { id: 'tab-el', level: 'igcse', badge: 'IGCSE 2.7 / IB 2.5', title: '4. Price Elasticity of Demand (PED)', concept: 'Measures responsiveness of quantity demanded to price changes. Steep (inelastic) curves mean price jumps more than quantity falls.', formula: 'PED = %ΔQD / %ΔP | Total Revenue = P × Q', eval: 'Demand is usually more inelastic in the short run, becoming more elastic over time as substitutes emerge.' },
+      { id: 'tab-mono', level: 'igcse', badge: 'IGCSE 3.8 / IB 2.11', title: '5. Monopoly vs. Perfect Competition', concept: 'Competitive firms produce where P = MC (allocatively efficient). Monopolists restrict output to MR = MC, raising price and creating DWL.', formula: 'Profit = (P − MC) × Q | DWL = ½ × (Pm − MC) × (Qc − Qm)', eval: 'Monopolies may achieve economies of scale and reinvest abnormal profit into R&D (dynamic efficiency).' },
+      { id: 'tab-mon', level: 'igcse', badge: 'IGCSE 4.4 / IB 3.5', title: '6. Monetary Policy & Interest Rates', concept: 'Central banks cut rates to boost C and I (AD right) or raise rates to cool demand-pull inflation (AD left).', formula: 'AD = C + I + G + (X − M)', eval: 'Operates with a 12–18 month time lag and is weaker near the zero lower bound.' },
+      { id: 'tab-mult', level: 'igcse', badge: 'IGCSE 4.3 / IB 3.6', title: '7. Keynesian Multiplier', concept: 'An initial spending injection ripples through the circular flow as households re-spend part of their extra income each round.', formula: 'k = 1 / (1 − MPC) = 1 / MPW | ΔGDP = k × Injection', eval: 'Full multiplier effect only occurs with spare capacity; near full employment it mainly raises inflation.' },
+      { id: 'tab-fx', level: 'igcse', badge: 'IGCSE 6.3 / IB 4.5', title: '8. Floating Exchange Rates', concept: 'Determined by currency demand (exports/inflows) and supply (imports/outflows). Stronger rate = appreciation; weaker = depreciation.', formula: 'Appreciation: cheaper imports, pricier exports', eval: 'Trade balance improves after depreciation only if the Marshall–Lerner condition holds (PEDx + PEDm > 1).' },
+      { id: 'tab-beh', level: 'ib', badge: 'IB HL 2.4', title: '9. Behavioral Biases', concept: 'Agents use heuristics rather than full rationality. Anchoring pulls bids toward a reference price; loss aversion lifts seller floors.', formula: 'Efficiency = (Actual Surplus / Max Surplus) × 100%', eval: 'Choice architecture (nudges) and transparent pricing can shrink mispricing without limiting freedom.' },
+      { id: 'tab-oli', level: 'ib', badge: 'IB HL 2.11', title: '10. Oligopoly & Prisoner’s Dilemma', concept: 'Interdependent firms face a dominant strategy to undercut in a one-shot game, hurting joint cartel profits.', formula: 'Nash Equilibrium = mutually best response', eval: 'Repeated play with Tit-for-Tat encourages cooperation, though cartels are illegal and unstable.' },
+      { id: 'tab-com', level: 'ib', badge: 'IB 2.8', title: '11. Tragedy of the Commons', concept: 'Common-pool resources are non-excludable and rivalrous. Under open access, users over-harvest until stock collapses.', formula: 'Depletion occurs when Harvest > Regeneration Rate', eval: 'Quotas and permits preserve stock, though international enforcement and monitoring are costly.' },
+      { id: 'tab-tar', level: 'ib', badge: 'IGCSE 6.2 / IB 4.2', title: '12. Tariffs & Protectionism', concept: 'An import tariff lifts domestic price above the world price, increasing domestic supply, shrinking imports, and earning revenue.', formula: 'Revenue = Tariff/unit × Imports | DWL = 2 triangles', eval: 'Protects infant industries and jobs, but hurts consumers and invites retaliatory tariffs.' }
+    ];
+
+    function renderNotes(filter = 'all') {
+      const grid = document.getElementById('notesGrid');
+      const items = filter === 'all' ? summaryNotes : summaryNotes.filter(n => n.level === filter);
+      grid.innerHTML = items.map(n => `
+        <details class="note-card">
+          <summary>
+            <span>${n.title}</span>
+            <span class="note-tag ${n.level === 'ib' ? 'ib' : ''}">${n.level.toUpperCase()}</span>
+          </summary>
+          <div class="note-body">
+            <p><strong>Concept:</strong> ${n.concept}</p>
+            <div class="note-formula">${n.formula}</div>
+            <p><strong>Evaluation:</strong> ${n.eval}</p>
+            <button class="btn btn-sm btn-outline" onclick="openSimTab('${n.id}')">Open Simulator &rarr;</button>
+          </div>
+        </details>
+      `).join('');
+    }
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        renderNotes(btn.dataset.filter);
+      });
+    });
+    renderNotes('all');
+
+    // ---------- CANVAS HELPERS ----------
+    function setupCanvas(id) {
+      const c = document.getElementById(id), ctx = c.getContext('2d');
+      ctx.clearRect(0, 0, c.width, c.height);
+      return { ctx, w: c.width, h: c.height, pad: 42 };
+    }
+    function drawAxes(ctx, w, h, pad, xLabel, yLabel) {
+      ctx.strokeStyle = '#DCE2DC'; ctx.lineWidth = 1;
+      for (let i = 1; i <= 4; i++) {
+        const y = pad + (i / 5) * (h - pad * 2);
+        ctx.beginPath(); ctx.moveTo(pad, y); ctx.lineTo(w - pad, y); ctx.stroke();
+      }
+      ctx.strokeStyle = '#18231E'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(pad, pad - 6); ctx.lineTo(pad, h - pad); ctx.lineTo(w - pad + 10, h - pad); ctx.stroke();
+      ctx.fillStyle = '#55635D'; ctx.font = '12px sans-serif';
+      ctx.fillText(yLabel, 8, pad - 12); ctx.fillText(xLabel, w - pad - 55, h - 12);
+    }
+
+    // ---------- 1. PRICE CONTROLS ----------
+    function updatePC() {
+      const type = document.getElementById('pcType').value, p = Number(document.getElementById('pcPrice').value);
+      document.getElementById('pcPriceLbl').textContent = '$' + p;
+      const qd = Math.max(0, 100 - p), qs = Math.max(0, p);
+      let gap = 0, dwl = 0, gapLabel = 'Status', gapText = 'Balanced', expl = '';
+      if (type === 'ceiling' && p < 50) {
+        gap = qd - qs; dwl = 0.5 * (50 - p) * (50 - qs) * 2; gapLabel = 'Shortage'; gapText = gap + ' units';
+        expl = `Because the maximum price (<strong>$${p}</strong>) is below $50, it is <strong>binding</strong>: buyers want ${qd} units while sellers supply ${qs}, leaving a <strong>${gap}-unit shortage</strong> and $${dwl.toFixed(0)} DWL.`;
+      } else if (type === 'floor' && p > 50) {
+        gap = qs - qd; dwl = 0.5 * (p - 50) * (50 - qd) * 2; gapLabel = 'Surplus'; gapText = gap + ' units';
+        expl = `Because the minimum price (<strong>$${p}</strong>) is above $50, it is <strong>binding</strong>: sellers supply ${qs} units while buyers want ${qd}, leaving a <strong>${gap}-unit surplus</strong> and $${dwl.toFixed(0)} DWL.`;
+      } else {
+        expl = `At <strong>$${p}</strong>, the control is <strong>non-binding</strong>. Market clears naturally at P* = $50, Q* = 50.`;
+      }
+      document.getElementById('pcQd').textContent = qd; document.getElementById('pcQs').textContent = qs;
+      document.getElementById('pcGapLbl').textContent = gapLabel; document.getElementById('pcGap').textContent = gapText;
+      document.getElementById('pcDwl').textContent = '$' + dwl.toFixed(0);
+      document.getElementById('pcExplain').innerHTML = `<strong class="title">What This Result Means</strong>${expl}`;
+      document.getElementById('pcReason').innerHTML = `<strong class="title">4-Step Exam Chain of Reasoning &amp; Evaluation</strong><ol><li><strong>Intervention:</strong> Government sets a ${type} at $${p}.</li><li><strong>Incentives:</strong> Price diverges from $50, altering QD (${qd}) and QS (${qs}).</li><li><strong>Disequilibrium:</strong> Creates a persistent ${gapLabel.toLowerCase()} (${gapText}).</li><li><strong>Welfare:</strong> Fewer mutually beneficial trades occur, generating $${dwl.toFixed(0)} DWL.</li></ol><div class="eval-note"><strong>Evaluation:</strong> Protects target groups on units traded, but risks black markets, rationing, or storage costs.</div>`;
+      const { ctx, w, h, pad } = setupCanvas('cv-pc'); drawAxes(ctx, w, h, pad, 'Quantity', 'Price ($)');
+      const sx = q => pad + (q / 100) * (w - pad * 2), sy = pr => h - pad - (pr / 100) * (h - pad * 2);
+      ctx.strokeStyle = '#0F3D2E'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(sx(0), sy(100)); ctx.lineTo(sx(100), sy(0)); ctx.stroke();
+      ctx.strokeStyle = '#4B7F69'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(sx(0), sy(0)); ctx.lineTo(sx(100), sy(100)); ctx.stroke();
+      if (type !== 'none') {
+        ctx.strokeStyle = '#B4533C'; ctx.setLineDash([6, 5]); ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(pad, sy(p)); ctx.lineTo(w - pad, sy(p)); ctx.stroke(); ctx.setLineDash([]);
+        if ((type === 'ceiling' && p < 50) || (type === 'floor' && p > 50)) {
+          const qt = Math.min(qd, qs); ctx.fillStyle = 'rgba(180,83,60,0.22)'; ctx.beginPath();
+          ctx.moveTo(sx(qt), sy(p)); ctx.lineTo(sx(50), sy(50)); ctx.lineTo(sx(qt), sy(100 - qt)); ctx.closePath(); ctx.fill();
+        }
+      }
+    }
+    ['pcType', 'pcPrice'].forEach(id => document.getElementById(id).addEventListener('input', updatePC)); updatePC();
+
+    // ---------- 2. TAXES & SUBSIDIES ----------
+    function updateTax() {
+      const mode = document.getElementById('taxMode').value, amt = Number(document.getElementById('taxAmt').value);
+      document.getElementById('taxAmtLbl').textContent = '$' + amt;
+      const shift = mode === 'tax' ? amt : -amt, q = Math.max(0, 50 - shift / 2), pc = 100 - q, rev = amt * q, dwl = 0.5 * amt * Math.abs(50 - q);
+      document.getElementById('taxPc').textContent = '$' + pc.toFixed(1); document.getElementById('taxQ').textContent = q.toFixed(1);
+      document.getElementById('taxRevLbl').textContent = mode === 'tax' ? 'Tax Revenue' : 'Subsidy Cost';
+      document.getElementById('taxRev').textContent = '$' + rev.toFixed(0); document.getElementById('taxDwl').textContent = '$' + dwl.toFixed(0);
+      document.getElementById('taxExplain').innerHTML = `<strong class="title">What This Result Means</strong>A <strong>$${amt}</strong> ${mode === 'tax' ? 'tax' : 'subsidy'} moves consumer price to <strong>$${pc.toFixed(1)}</strong> and quantity to <strong>${q.toFixed(1)}</strong>.`;
+      document.getElementById('taxReason').innerHTML = `<strong class="title">4-Step Exam Chain of Reasoning &amp; Evaluation</strong><ol><li><strong>Cost Change:</strong> Per-unit ${mode} shifts Supply vertically by $${amt}.</li><li><strong>Disequilibrium:</strong> Old $50 equilibrium no longer clears.</li><li><strong>Adjustment:</strong> Price adjusts to $${pc.toFixed(1)}, changing quantity to ${q.toFixed(1)}.</li><li><strong>Fiscal Impact:</strong> ${mode === 'tax' ? 'Revenue collected' : 'Budget cost'} = $${rev.toFixed(0)}; DWL = $${dwl.toFixed(0)}.</li></ol><div class="eval-note"><strong>Evaluation:</strong> Burden depends on relative PED vs. PES; indirect taxes are often regressive.</div>`;
+      const { ctx, w, h, pad } = setupCanvas('cv-tax'); drawAxes(ctx, w, h, pad, 'Quantity', 'Price ($)');
+      const sx = qv => pad + (qv / 100) * (w - pad * 2), sy = pr => h - pad - (pr / 100) * (h - pad * 2);
+      ctx.strokeStyle = '#0F3D2E'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(sx(0), sy(100)); ctx.lineTo(sx(100), sy(0)); ctx.stroke();
+      ctx.strokeStyle = '#8CA398'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(sx(0), sy(0)); ctx.lineTo(sx(100), sy(100)); ctx.stroke();
+      ctx.strokeStyle = '#B4533C'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(sx(0), sy(Math.max(0, Math.min(100, shift)))); ctx.lineTo(sx(100), sy(Math.max(0, Math.min(100, 100 + shift)))); ctx.stroke();
+    }
+    ['taxMode', 'taxAmt'].forEach(id => document.getElementById(id).addEventListener('input', updateTax)); updateTax();
+
+    // ---------- 3. EXTERNALITIES ----------
+    function updateExt() {
+      const c = Number(document.getElementById('extCost').value);
+      document.getElementById('extCostLbl').textContent = '$' + c;
+      const qm = 50, qo = Math.max(0, 50 - c / 2), over = qm - qo, dwl = 0.5 * c * over;
+      document.getElementById('extQm').textContent = qm; document.getElementById('extQo').textContent = qo.toFixed(1);
+      document.getElementById('extOver').textContent = over.toFixed(1) + ' units'; document.getElementById('extDwl').textContent = '$' + dwl.toFixed(0);
+      document.getElementById('extExplain').innerHTML = `<strong class="title">What This Result Means</strong>With $${c}/unit external cost, the market overproduces by <strong>${over.toFixed(1)} units</strong>, creating <strong>$${dwl.toFixed(0)}</strong> welfare loss.`;
+      document.getElementById('extReason').innerHTML = `<strong class="title">4-Step Exam Chain of Reasoning &amp; Evaluation</strong><ol><li><strong>Divergence:</strong> External costs push MSC above MPC by $${c}.</li><li><strong>Market Output:</strong> Free market equates MPC = MPB at Qm = 50.</li><li><strong>Social Optimum:</strong> MSC = MSB occurs lower at Q* = ${qo.toFixed(1)}.</li><li><strong>Failure:</strong> Triangle of welfare loss totals $${dwl.toFixed(0)}.</li></ol><div class="eval-note"><strong>Evaluation:</strong> Measuring exact external cost in dollars is difficult in practice.</div>`;
+      const { ctx, w, h, pad } = setupCanvas('cv-ext'); drawAxes(ctx, w, h, pad, 'Quantity', 'Cost/Benefit');
+      const sx = qv => pad + (qv / 100) * (w - pad * 2), sy = pr => h - pad - (pr / 100) * (h - pad * 2);
+      ctx.strokeStyle = '#0F3D2E'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(sx(0), sy(100)); ctx.lineTo(sx(100), sy(0)); ctx.stroke();
+      ctx.strokeStyle = '#4B7F69'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(sx(0), sy(0)); ctx.lineTo(sx(100), sy(100)); ctx.stroke();
+      ctx.strokeStyle = '#B4533C'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(sx(0), sy(c)); ctx.lineTo(sx(100 - c), sy(100)); ctx.stroke();
+      ctx.fillStyle = 'rgba(180,83,60,0.22)'; ctx.beginPath(); ctx.moveTo(sx(qo), sy(100 - qo)); ctx.lineTo(sx(qm), sy(50)); ctx.lineTo(sx(qm), sy(50 + c)); ctx.closePath(); ctx.fill();
+    }
+    document.getElementById('extCost').addEventListener('input', updateExt); updateExt();
+
+    // ---------- 4. ELASTICITIES ----------
+    function updateEl() {
+      const slope = Number(document.getElementById('elSlope').value) / 10, shock = Number(document.getElementById('elShock').value), ped = (1 / slope).toFixed(2);
+      document.getElementById('elPedLbl').textContent = ped; document.getElementById('elShockLbl').textContent = '$' + shock;
+      const dQ = shock / (slope + 1), q = Math.max(0, 50 - dQ), p = 50 + slope * dQ, share = (slope / (slope + 1)) * 100;
+      document.getElementById('elP').textContent = '$' + p.toFixed(2); document.getElementById('elQ').textContent = q.toFixed(1);
+      document.getElementById('elShare').textContent = share.toFixed(0) + '%'; document.getElementById('elRev').textContent = '$' + (p * q).toFixed(0);
+      document.getElementById('elExplain').innerHTML = `<strong class="title">What This Result Means</strong>At PED ≈ <strong>${ped}</strong>, consumers bear <strong>${share.toFixed(0)}%</strong> of the $${shock} supply shock.`;
+      document.getElementById('elReason').innerHTML = `<strong class="title">4-Step Exam Chain of Reasoning &amp; Evaluation</strong><ol><li><strong>Shock:</strong> Supply shifts left by $${shock}.</li><li><strong>Slope Effect:</strong> Demand steepness sets how responsive buyers are.</li><li><strong>Incidence:</strong> Consumer share equals ${share.toFixed(0)}%.</li><li><strong>Revenue:</strong> Total revenue becomes $${(p * q).toFixed(0)}.</li></ol><div class="eval-note"><strong>Evaluation:</strong> PED becomes more elastic over time as consumers find substitutes.</div>`;
+      const { ctx, w, h, pad } = setupCanvas('cv-el'); drawAxes(ctx, w, h, pad, 'Quantity', 'Price ($)');
+      const sx = qv => pad + (qv / 100) * (w - pad * 2), sy = pr => h - pad - (Math.max(0, Math.min(100, pr)) / 100) * (h - pad * 2);
+      ctx.strokeStyle = '#0F3D2E'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(sx(0), sy(50 + slope * 50)); ctx.lineTo(sx(100), sy(50 - slope * 50)); ctx.stroke();
+      ctx.strokeStyle = '#8CA398'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(sx(0), sy(0)); ctx.lineTo(sx(100), sy(100)); ctx.stroke();
+      ctx.strokeStyle = '#B4533C'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(sx(0), sy(shock)); ctx.lineTo(sx(100 - shock), sy(100)); ctx.stroke();
+    }
+    ['elSlope', 'elShock'].forEach(id => document.getElementById(id).addEventListener('input', updateEl)); updateEl();
+
+    // ---------- 5. MONOPOLY ----------
+    function updateMono() {
+      const mode = document.getElementById('monoMode').value, mc = Number(document.getElementById('monoMc').value);
+      document.getElementById('monoMcLbl').textContent = '$' + mc;
+      const qComp = 100 - mc, qMono = qComp / 2, pMono = 100 - qMono, q = mode === 'comp' ? qComp : qMono, p = mode === 'comp' ? mc : pMono;
+      const prof = (p - mc) * q, dwl = mode === 'comp' ? 0 : 0.5 * (pMono - mc) * (qComp - qMono);
+      document.getElementById('monoP').textContent = '$' + p.toFixed(0); document.getElementById('monoQ').textContent = q.toFixed(0);
+      document.getElementById('monoProf').textContent = '$' + prof.toFixed(0); document.getElementById('monoDwl').textContent = '$' + dwl.toFixed(0);
+      document.getElementById('monoExplain').innerHTML = `<strong class="title">What This Result Means</strong>${mode === 'comp' ? 'Perfect Competition achieves P = MC with zero DWL.' : `Monopoly restricts output to ${qMono.toFixed(0)}, charging $${pMono.toFixed(0)} and creating $${dwl.toFixed(0)} DWL.`}`;
+      document.getElementById('monoReason').innerHTML = `<strong class="title">4-Step Exam Chain of Reasoning &amp; Evaluation</strong><ol><li><strong>Rule:</strong> ${mode === 'comp' ? 'Firms set P = MC.' : 'Monopolist sets MR = MC.'}</li><li><strong>Output:</strong> Q = ${q.toFixed(0)}.</li><li><strong>Price:</strong> Market clears at $${p.toFixed(0)}.</li><li><strong>Welfare:</strong> Abnormal profit = $${prof.toFixed(0)}; DWL = $${dwl.toFixed(0)}.</li></ol><div class="eval-note"><strong>Evaluation:</strong> Monopolies can benefit society through economies of scale and R&amp;D dynamic efficiency.</div>`;
+      const { ctx, w, h, pad } = setupCanvas('cv-mono'); drawAxes(ctx, w, h, pad, 'Output', 'Price/MC');
+      const sx = qv => pad + (qv / 100) * (w - pad * 2), sy = pr => h - pad - (pr / 100) * (h - pad * 2);
+      ctx.strokeStyle = '#0F3D2E'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(sx(0), sy(100)); ctx.lineTo(sx(100), sy(0)); ctx.stroke();
+      ctx.strokeStyle = '#4B7F69'; ctx.setLineDash([5, 4]); ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(sx(0), sy(100)); ctx.lineTo(sx(50), sy(0)); ctx.stroke(); ctx.setLineDash([]);
+      ctx.strokeStyle = '#B4533C'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(pad, sy(mc)); ctx.lineTo(w - pad, sy(mc)); ctx.stroke();
+      if (mode === 'mono') { ctx.fillStyle = 'rgba(180,83,60,0.22)'; ctx.beginPath(); ctx.moveTo(sx(qMono), sy(mc)); ctx.lineTo(sx(qMono), sy(pMono)); ctx.lineTo(sx(qComp), sy(mc)); ctx.closePath(); ctx.fill(); }
+    }
+    ['monoMode', 'monoMc'].forEach(id => document.getElementById(id).addEventListener('input', updateMono)); updateMono();
+
+    // ---------- 6. MONETARY POLICY ----------
+    function updateMon() {
+      const r = Number(document.getElementById('monRate').value);
+      document.getElementById('monRateLbl').textContent = r.toFixed(1) + '%';
+      const diff = 4.0 - r, gdp = 100 + diff * 1.4, inf = Math.max(0.2, 2.0 + diff * 0.65), unemp = Math.max(2.0, 4.5 - diff * 0.5);
+      const stance = r < 4 ? 'Expansionary' : r > 4 ? 'Contractionary' : 'Neutral';
+      document.getElementById('monGdp').textContent = gdp.toFixed(1); document.getElementById('monInf').textContent = inf.toFixed(1) + '%';
+      document.getElementById('monUnemp').textContent = unemp.toFixed(1) + '%'; document.getElementById('monStance').textContent = stance;
+      document.getElementById('monExplain').innerHTML = `<strong class="title">What This Result Means</strong>A <strong>${r.toFixed(1)}%</strong> rate is <strong>${stance}</strong>, shifting AD to push inflation to ${inf.toFixed(1)}% and unemployment to ${unemp.toFixed(1)}%.`;
+      document.getElementById('monReason').innerHTML = `<strong class="title">4-Step Exam Chain of Reasoning &amp; Evaluation</strong><ol><li><strong>Rate Move:</strong> Central bank sets base rate at ${r.toFixed(1)}%.</li><li><strong>Transmission:</strong> Borrowing costs and saving incentives shift C &amp; I.</li><li><strong>AD Shift:</strong> AD moves ${r < 4 ? 'right' : r > 4 ? 'left' : 'nowhere'}.</li><li><strong>Macro Trade-off:</strong> GDP index = ${gdp.toFixed(1)}, inflation = ${inf.toFixed(1)}%.</li></ol><div class="eval-note"><strong>Evaluation:</strong> Suffers 12–18 month time lags and is weak near the zero lower bound.</div>`;
+      const { ctx, w, h, pad } = setupCanvas('cv-mon'); drawAxes(ctx, w, h, pad, 'Real GDP', 'Price Level');
+      const sx = x => pad + (x / 100) * (w - pad * 2), sy = y => h - pad - (y / 100) * (h - pad * 2);
+      ctx.strokeStyle = '#4B7F69'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(sx(10), sy(10)); ctx.lineTo(sx(90), sy(90)); ctx.stroke();
+      const shift = diff * 5; ctx.strokeStyle = '#0F3D2E'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(sx(15 + shift), sy(85)); ctx.lineTo(sx(85 + shift), sy(15)); ctx.stroke();
+    }
+    document.getElementById('monRate').addEventListener('input', updateMon); updateMon();
+
+    // ---------- 7. MULTIPLIER ----------
+    function updateMult() {
+      const inj = Number(document.getElementById('multInj').value), mpc = Number(document.getElementById('multMpc').value);
+      document.getElementById('multInjLbl').textContent = '$' + inj + 'M'; document.getElementById('multMpcLbl').textContent = mpc.toFixed(2);
+      const k = 1 / (1 - mpc), tot = inj * k;
+      document.getElementById('multK').textContent = k.toFixed(2) + '×'; document.getElementById('multInit').textContent = '$' + inj + 'M';
+      document.getElementById('multTot').textContent = '$' + tot.toFixed(0) + 'M'; document.getElementById('multLeak').textContent = Math.round((1 - mpc) * 100) + '%';
+      document.getElementById('multExplain').innerHTML = `<strong class="title">What This Result Means</strong>An injection of <strong>$${inj}M</strong> with MPC = <strong>${mpc.toFixed(2)}</strong> expands total GDP by <strong>$${tot.toFixed(0)}M</strong>.`;
+      document.getElementById('multReason').innerHTML = `<strong class="title">4-Step Exam Chain of Reasoning &amp; Evaluation</strong><ol><li><strong>Injection:</strong> Gov spending injects $${inj}M into circular flow.</li><li><strong>Spending Rounds:</strong> Households re-spend ${Math.round(mpc*100)}% each round.</li><li><strong>Leakages:</strong> ${Math.round((1-mpc)*100)}% leaks into saving/tax/imports.</li><li><strong>Total Impact:</strong> k = ${k.toFixed(2)}× yields $${tot.toFixed(0)}M total GDP gain.</li></ol><div class="eval-note"><strong>Evaluation:</strong> Full multiplier effect only occurs when the economy has spare capacity.</div>`;
+      const { ctx, w, h, pad } = setupCanvas('cv-mult'); drawAxes(ctx, w, h, pad, 'Round', '$M');
+      const rounds = 8, bw = (w - pad * 2) / rounds - 8;
+      for (let i = 0; i < rounds; i++) {
+        const val = inj * Math.pow(mpc, i), bh = (val / inj) * (h - pad * 2 - 10);
+        ctx.fillStyle = i === 0 ? '#0F3D2E' : '#4B7F69'; ctx.fillRect(pad + 10 + i * (bw + 8), h - pad - bh, bw, bh);
+      }
+    }
+    ['multInj', 'multMpc'].forEach(id => document.getElementById(id).addEventListener('input', updateMult)); updateMult();
+
+    // ---------- 8. EXCHANGE RATES ----------
+    function updateFX() {
+      const d = Number(document.getElementById('fxDmd').value), s = Number(document.getElementById('fxSup').value);
+      document.getElementById('fxDmdLbl').textContent = (d > 0 ? '+' : '') + d; document.getElementById('fxSupLbl').textContent = (s > 0 ? '+' : '') + s;
+      const rate = 1.2 + (d - s) * 0.012, pct = ((rate - 1.2) / 1.2) * 100, stat = pct > 1 ? 'Appreciated' : pct < -1 ? 'Depreciated' : 'Stable';
+      document.getElementById('fxRate').textContent = '$' + rate.toFixed(2); document.getElementById('fxChg').textContent = (pct > 0 ? '+' : '') + pct.toFixed(1) + '%'; document.getElementById('fxStat').textContent = stat;
+      document.getElementById('fxExplain').innerHTML = `<strong class="title">What This Result Means</strong>The currency has <strong>${stat.toLowerCase()}</strong> to <strong>$${rate.toFixed(2)}</strong> (${pct > 0 ? '+' : ''}${pct.toFixed(1)}%).`;
+      document.getElementById('fxReason').innerHTML = `<strong class="title">4-Step Exam Chain of Reasoning &amp; Evaluation</strong><ol><li><strong>Capital/Trade Flows:</strong> Demand shifted ${d}, supply shifted ${s}.</li><li><strong>Market Clearing:</strong> Rate adjusts to $${rate.toFixed(2)}.</li><li><strong>Competitiveness:</strong> Affects export and import prices.</li><li><strong>Macro Effect:</strong> Influences net exports (X − M) and imported inflation.</li></ol><div class="eval-note"><strong>Evaluation:</strong> Trade balance impact depends on the Marshall–Lerner condition.</div>`;
+      const { ctx, w, h, pad } = setupCanvas('cv-fx'); drawAxes(ctx, w, h, pad, 'Currency Qty', 'Rate ($)');
+      const sx = x => pad + (x / 100) * (w - pad * 2), sy = y => h - pad - (y / 100) * (h - pad * 2);
+      ctx.strokeStyle = '#0F3D2E'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(sx(10 + d * 0.6), sy(90)); ctx.lineTo(sx(90 + d * 0.6), sy(10)); ctx.stroke();
+      ctx.strokeStyle = '#B4533C'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(sx(10 + s * 0.6), sy(10)); ctx.lineTo(sx(90 + s * 0.6), sy(90)); ctx.stroke();
+    }
+    ['fxDmd', 'fxSup'].forEach(id => document.getElementById(id).addEventListener('input', updateFX)); updateFX();
+
+    // ---------- 9. BEHAVIORAL BIASES ----------
+    let lastLog = [];
+    function runBehTrial(anchorPct, anchorP, lossPct) {
+      const EQ = 50, ROUNDS = 80, base = [], bias = [], log = [];
+      let lastP = anchorP, executed = 0, actualSurplus = 0, maxSurplus = 0;
+      for (let t = 0; t < ROUNDS; t++) {
+        const bVal = EQ + (Math.random() * 40 - 10), sCost = EQ - (Math.random() * 40 - 10);
+        maxSurplus += Math.max(0, bVal - sCost);
+        const bBid = Math.random() * bVal, bAsk = sCost + Math.random() * (100 - sCost);
+        const bp = bBid >= bAsk ? (bBid + bAsk) / 2 : EQ + (Math.random() * 4 - 2);
+        base.push(Math.max(10, Math.min(95, bp)));
+        let bid = (Math.random() * bVal) * (1 - anchorPct) + lastP * anchorPct;
+        let floorCost = sCost + (lossPct * Math.max(0, anchorP - sCost) * 0.5);
+        let ask = (floorCost + Math.random() * (100 - floorCost)) * (1 - anchorPct) + lastP * anchorPct;
+        let tp, status;
+        if (bid >= ask) { tp = (bid + ask) / 2; executed++; actualSurplus += Math.max(0, bVal - sCost); status = 'Trade'; }
+        else { tp = lastP * 0.85 + EQ * 0.15; status = 'No Trade'; }
+        tp = Math.max(10, Math.min(95, tp)); bias.push(tp); lastP = tp * 0.85 + EQ * 0.15;
+        log.push({ r: t + 1, b: base[t], a: tp, gap: Math.abs(tp - EQ), status });
+      }
+      return { base, bias, log, eff: maxSurplus > 0 ? (actualSurplus / maxSurplus) * 100 : 100, executed };
+    }
+    function updateBeh(isMC = false) {
+      const aPct = Number(document.getElementById('behAnchor').value) / 100, aP = Number(document.getElementById('behPrice').value), lPct = Number(document.getElementById('behLoss').value) / 100;
+      document.getElementById('behAnchorLbl').textContent = Math.round(aPct * 100) + '%'; document.getElementById('behPriceLbl').textContent = '$' + aP; document.getElementById('behLossLbl').textContent = Math.round(lPct * 100) + '%';
+      const trials = isMC ? 50 : 1; let sumAvg = 0, sumEff = 0, sumVol = 0, lastRes;
+      for (let i = 0; i < trials; i++) { lastRes = runBehTrial(aPct, aP, lPct); sumAvg += lastRes.bias.reduce((x, y) => x + y, 0) / 80; sumEff += lastRes.eff; sumVol += lastRes.executed; }
+      const avgP = sumAvg / trials, avgEff = sumEff / trials, avgVol = sumVol / trials, gap = Math.abs(avgP - 50);
+      document.getElementById('behAvg').textContent = '$' + avgP.toFixed(2); document.getElementById('behGap').textContent = '$' + gap.toFixed(2);
+      document.getElementById('behEff').textContent = avgEff.toFixed(1) + '%'; document.getElementById('behVol').textContent = Math.round(avgVol) + '/80';
+      document.getElementById('behExplain').innerHTML = `<strong class="title">What This Result Means${isMC ? ' (50-Trial Avg)' : ''}</strong>Biased prices average <strong>$${avgP.toFixed(2)}</strong> ($${gap.toFixed(2)} away from $50), reducing allocative efficiency to <strong>${avgEff.toFixed(1)}%</strong>.`;
+      document.getElementById('behReason').innerHTML = `<strong class="title">4-Step Exam Chain of Reasoning &amp; Evaluation</strong><ol><li><strong>Heuristics:</strong> Agents anchor bids/asks toward $${aP} instead of true value.</li><li><strong>Loss Aversion:</strong> Sellers raise minimum asks to avoid perceived losses.</li><li><strong>Mispricing:</strong> Trades drift $${gap.toFixed(2)} from the $50 equilibrium.</li><li><strong>Efficiency Loss:</strong> Only ${Math.round(avgVol)}/80 trades execute (${avgEff.toFixed(1)}%).</li></ol><div class="eval-note"><strong>Evaluation:</strong> Rational arbitrageurs and nudges can shrink mispricing over time.</div>`;
+      lastLog = lastRes.log; document.getElementById('behLogBody').innerHTML = lastLog.slice(0, 15).map(r => `<tr><td>${r.r}</td><td>$${r.b.toFixed(2)}</td><td>$${r.a.toFixed(2)}</td><td>$${r.gap.toFixed(2)}</td><td>${r.status}</td></tr>`).join('');
+      const { ctx, w, h, pad } = setupCanvas('cv-beh'); drawAxes(ctx, w, h, pad, 'Round (1–80)', 'Price ($)');
+      const sx = i => pad + (i / 79) * (w - pad * 2), sy = v => h - pad - ((v - 10) / 85) * (h - pad * 2);
+      ctx.strokeStyle = '#94A39B'; ctx.setLineDash([5, 5]); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(pad, sy(50)); ctx.lineTo(w - pad, sy(50)); ctx.stroke(); ctx.setLineDash([]);
+      const drawL = (arr, col) => { ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.beginPath(); arr.forEach((v, i) => i === 0 ? ctx.moveTo(sx(i), sy(v)) : ctx.lineTo(sx(i), sy(v))); ctx.stroke(); };
+      drawL(lastRes.base, '#0F3D2E'); drawL(lastRes.bias, '#B4533C');
+    }
+    ['behAnchor', 'behPrice', 'behLoss'].forEach(id => document.getElementById(id).addEventListener('input', () => updateBeh(false)));
+    document.getElementById('behRunBtn').addEventListener('click', () => updateBeh(false));
+    document.getElementById('behMcBtn').addEventListener('click', () => updateBeh(true));
+    document.getElementById('behCsvBtn').addEventListener('click', () => {
+      const csv = 'Round,Baseline,Biased,Gap,Status\n' + lastLog.map(r => `${r.r},${r.b.toFixed(2)},${r.a.toFixed(2)},${r.gap.toFixed(2)},${r.status}`).join('\n');
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = 'mispriced-lab-trades.csv'; a.click();
+    });
+    updateBeh(false);
+
+    // ---------- 10. OLIGOPOLY ----------
+    let oliState = { round: 0, you: 0, bot: 0, botNext: 'C', histYou: [0], histBot: [0] };
+    function drawOli() {
+      const { ctx, w, h, pad } = setupCanvas('cv-oli'); drawAxes(ctx, w, h, pad, 'Round', 'Cumulative $M');
+      const maxR = Math.max(5, oliState.round), maxP = Math.max(30, oliState.you, oliState.bot);
+      const sx = i => pad + (i / maxR) * (w - pad * 2), sy = v => h - pad - (v / maxP) * (h - pad * 2);
+      const plot = (arr, col) => { ctx.strokeStyle = col; ctx.lineWidth = 2.5; ctx.beginPath(); arr.forEach((v, i) => i === 0 ? ctx.moveTo(sx(i), sy(v)) : ctx.lineTo(sx(i), sy(v))); ctx.stroke(); };
+      plot(oliState.histYou, '#0F3D2E'); plot(oliState.histBot, '#B4533C');
+    }
+    function playOli(move) {
+      const botMove = oliState.botNext; let py = 0, pb = 0;
+      if (move === 'C' && botMove === 'C') { py = 10; pb = 10; } else if (move === 'D' && botMove === 'C') { py = 14; pb = 2; }
+      else if (move === 'C' && botMove === 'D') { py = 2; pb = 14; } else { py = 5; pb = 5; }
+      oliState.round++; oliState.you += py; oliState.bot += pb; oliState.botNext = move;
+      oliState.histYou.push(oliState.you); oliState.histBot.push(oliState.bot);
+      document.getElementById('oliRound').textContent = oliState.round; document.getElementById('oliYou').textContent = '$' + oliState.you + 'M';
+      document.getElementById('oliBot').textContent = '$' + oliState.bot + 'M'; document.getElementById('oliLast').textContent = botMove === 'C' ? 'Collude' : 'Undercut';
+      document.getElementById('oliExplain').innerHTML = `<strong class="title">What This Result Means</strong>Round ${oliState.round}: You earned +$${py}M, rival earned +$${pb}M. Rival uses Tit-for-Tat and will mirror you next round.`;
+      document.getElementById('oliReason').innerHTML = `<strong class="title">4-Step Exam Chain of Reasoning &amp; Evaluation</strong><ol><li><strong>Interdependence:</strong> Each firm's profit depends on the rival's move.</li><li><strong>Temptation:</strong> Undercutting yields $14M if the rival colludes.</li><li><strong>Retaliation:</strong> Tit-for-Tat punishes defection next round.</li><li><strong>Outcome:</strong> Mutual cooperation maximizes joint cartel profit.</li></ol><div class="eval-note"><strong>Evaluation:</strong> Collusion is usually illegal (antitrust laws) and unstable.</div>`;
+      drawOli();
+    }
+    document.getElementById('oliCollude').addEventListener('click', () => playOli('C'));
+    document.getElementById('oliCheat').addEventListener('click', () => playOli('D'));
+    document.getElementById('oliReset').addEventListener('click', () => {
+      oliState = { round: 0, you: 0, bot: 0, botNext: 'C', histYou: [0], histBot: [0] };
+      document.getElementById('oliRound').textContent = '0'; document.getElementById('oliYou').textContent = '$0M';
+      document.getElementById('oliBot').textContent = '$0M'; document.getElementById('oliLast').textContent = '—';
+      document.getElementById('oliExplain').innerHTML = '<strong class="title">What This Result Means</strong>Click <strong>Collude</strong> or <strong>Undercut</strong> to start playing against the Tit-for-Tat rival.';
+      document.getElementById('oliReason').innerHTML = '<strong class="title">4-Step Exam Chain of Reasoning &amp; Evaluation</strong><ol><li><strong>Setup:</strong> Two rival firms choose prices simultaneously.</li><li><strong>Dominant Strategy:</strong> Undercutting beats colluding in a single shot.</li><li><strong>Repeated Play:</strong> Retaliation strategies encourage cooperation.</li><li><strong>Cartel Risk:</strong> Secret cheating triggers a price war.</li></ol><div class="eval-note"><strong>Evaluation:</strong> Real-world oligopolies compete heavily on non-price factors.</div>';
+      drawOli();
+    });
+    document.getElementById('oliReset').click();
+
+    // ---------- 11. TRAGEDY OF COMMONS ----------
+    function updateCom() {
+      const policy = document.getElementById('comPolicy').value, boats = Number(document.getElementById('comBoats').value);
+      document.getElementById('comBoatsLbl').textContent = boats;
+      let stock = 100, totalCatch = 0; const hist = [stock];
+      for (let t = 0; t < 30; t++) {
+        stock = Math.min(120, stock * 1.18);
+        const caught = Math.min(stock, policy === 'quota' ? Math.min(18, boats * 3.2) : boats * 3.2);
+        stock -= caught; totalCatch += caught; hist.push(stock);
+      }
+      const status = stock < 10 ? 'Collapsed' : 'Sustainable';
+      document.getElementById('comStock').textContent = Math.round(stock); document.getElementById('comCatch').textContent = Math.round(totalCatch); document.getElementById('comStatus').textContent = status;
+      document.getElementById('comExplain').innerHTML = `<strong class="title">What This Result Means</strong>With ${boats} boats under <strong>${policy === 'open' ? 'Open Access' : 'Quota'}</strong>, final stock is <strong>${Math.round(stock)}</strong> (${status}).`;
+      document.getElementById('comReason').innerHTML = `<strong class="title">4-Step Exam Chain of Reasoning &amp; Evaluation</strong><ol><li><strong>Property Rights:</strong> Open access means no one owns the fish stock.</li><li><strong>Self-Interest:</strong> Each boat maximizes private catch.</li><li><strong>Depletion:</strong> Total harvest exceeds natural regeneration rate.</li><li><strong>Intervention:</strong> Quotas cap annual harvest at 18 units.</li></ol><div class="eval-note"><strong>Evaluation:</strong> Enforcing quotas across international waters is costly.</div>`;
+      const { ctx, w, h, pad } = setupCanvas('cv-com'); drawAxes(ctx, w, h, pad, 'Season (0–30)', 'Fish Stock');
+      const sx = i => pad + (i / 30) * (w - pad * 2), sy = v => h - pad - (v / 120) * (h - pad * 2);
+      ctx.strokeStyle = stock < 10 ? '#B4533C' : '#0F3D2E'; ctx.lineWidth = 2.5;
+      ctx.beginPath(); hist.forEach((v, i) => i === 0 ? ctx.moveTo(sx(i), sy(v)) : ctx.lineTo(sx(i), sy(v))); ctx.stroke();
+    }
+    ['comPolicy', 'comBoats'].forEach(id => document.getElementById(id).addEventListener('input', updateCom)); updateCom();
+
+    // ---------- 12. TARIFFS ----------
+    function updateTar() {
+      const t = Number(document.getElementById('tarAmt').value);
+      document.getElementById('tarAmtLbl').textContent = '$' + t;
+      const p = 30 + t, qs = p, qd = 100 - p, imp = Math.max(0, qd - qs), rev = imp * t, dwl = 0.5 * t * (t * 2);
+      document.getElementById('tarP').textContent = '$' + p; document.getElementById('tarImp').textContent = imp;
+      document.getElementById('tarRev').textContent = '$' + rev; document.getElementById('tarDwl').textContent = '$' + dwl;
+      document.getElementById('tarExplain').innerHTML = `<strong class="title">What This Result Means</strong>A <strong>$${t} tariff</strong> lifts price to <strong>$${p}</strong>, leaves <strong>${imp} imports</strong>, earns <strong>$${rev}</strong> revenue, and creates <strong>$${dwl}</strong> DWL.`;
+      document.getElementById('tarReason').innerHTML = `<strong class="title">4-Step Exam Chain of Reasoning &amp; Evaluation</strong><ol><li><strong>Tariff:</strong> World supply shifts up from $30 to $${p}.</li><li><strong>Output Switch:</strong> Domestic supply rises (${qs}); demand falls (${qd}).</li><li><strong>Revenue:</strong> Gov collects $${t} × ${imp} imports = $${rev}.</li><li><strong>Efficiency Loss:</strong> Two DWL triangles total $${dwl}.</li></ol><div class="eval-note"><strong>Evaluation:</strong> Protects infant industries and jobs, but invites retaliation.</div>`;
+      const { ctx, w, h, pad } = setupCanvas('cv-tar'); drawAxes(ctx, w, h, pad, 'Quantity', 'Price ($)');
+      const sx = qv => pad + (qv / 100) * (w - pad * 2), sy = pr => h - pad - (pr / 100) * (h - pad * 2);
+      ctx.strokeStyle = '#0F3D2E'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(sx(0), sy(100)); ctx.lineTo(sx(100), sy(0)); ctx.stroke();
+      ctx.strokeStyle = '#4B7F69'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(sx(0), sy(0)); ctx.lineTo(sx(100), sy(100)); ctx.stroke();
+      ctx.strokeStyle = '#8CA398'; ctx.setLineDash([5, 4]); ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(pad, sy(30)); ctx.lineTo(w - pad, sy(30)); ctx.stroke(); ctx.setLineDash([]);
+      ctx.strokeStyle = '#B4533C'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(pad, sy(p)); ctx.lineTo(w - pad, sy(p)); ctx.stroke();
+    }
+    document.getElementById('tarAmt').addEventListener('input', updateTar); updateTar();
+
+    // ---------- FEEDBACK MODAL ----------
+    const fbModal = document.getElementById('feedbackModal'), fbCat = document.getElementById('fbCategory'), fbTitle = document.getElementById('fbTitle'), fbLink = document.getElementById('fbSubmitLink');
+    function updateFbUrl() {
+      const title = encodeURIComponent(fbCat.value + (fbTitle.value.trim() || 'Feedback from Mispriced-lab'));
+      fbLink.href = `https://github.com/projectanalytic-pankaroong/Mispriced-lab/issues/new?title=${title}`;
+    }
+    ['openFeedbackNav', 'openFeedbackFooter'].forEach(id => document.getElementById(id).addEventListener('click', () => { updateFbUrl(); fbModal.classList.add('open'); }));
+    document.getElementById('closeFeedbackBtn').addEventListener('click', () => fbModal.classList.remove('open'));
+    fbModal.addEventListener('click', e => { if (e.target === fbModal) fbModal.classList.remove('open'); });
+    fbCat.addEventListener('change', updateFbUrl); fbTitle.addEventListener('input', updateFbUrl);
+
+    // ---------- FOX STUDY ASSISTANT ----------
+    const foxKB = {
+      'tab-pc': { name: 'Price Controls', graph: 'A binding ceiling sits below $50 (shortage); a binding floor sits above $50 (surplus).', eval: 'Check who benefits vs. queues and black markets.', ex: 'Rent control (ceiling) and minimum wage (floor).', formula: 'Shortage = QD − QS | DWL = ½ × |P* − P| × (Q* − Q traded).' },
+      'tab-tax': { name: 'Taxes & Subsidies', graph: 'Tax shifts Supply up; subsidy shifts Supply down.', eval: 'Indirect taxes are regressive and work best on elastic goods.', ex: 'Sugar tax or solar panel rebates.', formula: 'Revenue = Tax/unit × Q | DWL = ½ × Tax × (Q* − Q).' },
+      'tab-ext': { name: 'Negative Externalities', graph: 'The gap between MSC and MPC is the external cost per unit.', eval: 'Valuing exact pollution damage in dollars is difficult.', ex: 'Coal power emissions or traffic congestion.', formula: 'MSC = MPC + MEC | Loss = ½ × MEC × (Qm − Q*).' },
+      'tab-el': { name: 'Elasticities (PED)', graph: 'Steeper demand = inelastic = bigger price jump on supply shock.', eval: 'More elastic over time as substitutes appear.', ex: 'Cigarettes and fuel taxes.', formula: 'PED = %ΔQD / %ΔP | TR = P × Q.' },
+      'tab-mono': { name: 'Monopoly vs Comp.', graph: 'Monopolist sets MR = MC, charges higher P, and creates DWL.', eval: 'Abnormal profits can fund R&D (dynamic efficiency).', ex: 'Water utilities or patented medicines.', formula: 'Profit = (P − MC) × Q.' },
+      'tab-mon': { name: 'Monetary Policy', graph: 'Rate cuts shift AD right; rate hikes shift AD left.', eval: '12–18 month lag; weaker near zero lower bound.', ex: 'Central banks raising rates to fight inflation.', formula: 'AD = C + I + G + (X − M).' },
+      'tab-mult': { name: 'Keynesian Multiplier', graph: 'Bars show each spending round shrinking by leakages.', eval: 'Weak when the economy is already at full capacity.', ex: 'Infrastructure stimulus in a recession.', formula: 'k = 1 / (1 − MPC).' },
+      'tab-fx': { name: 'Exchange Rates', graph: 'Shifts in currency D/S move the floating exchange rate.', eval: 'Depends on the Marshall–Lerner condition.', ex: 'Higher rates attracting hot-money inflows.', formula: 'Net Exports = X − M.' },
+      'tab-beh': { name: 'Behavioral Biases', graph: 'Biased agents drift from $50 compared to Zero-Intelligence bots.', eval: 'Nudges can improve decisions without bans.', ex: 'Retail anchoring tags and loss aversion in stocks.', formula: 'Efficiency = (Actual Surplus / Max Surplus) × 100%.' },
+      'tab-oli': { name: 'Oligopoly & PD', graph: 'Tracks cumulative payoffs vs. a Tit-for-Tat rival.', eval: 'Cartels are illegal and unstable.', ex: 'Airline price wars and OPEC quotas.', formula: 'Nash Equilibrium = mutually best response.' },
+      'tab-com': { name: 'Tragedy of Commons', graph: 'Open access collapses stock; quotas keep it sustainable.', eval: 'Monitoring international waters is costly.', ex: 'Overfishing and groundwater depletion.', formula: 'Common-pool = Non-excludable + Rivalrous.' },
+      'tab-tar': { name: 'Tariffs & Trade', graph: 'Tariff lifts world price up, shrinking imports.', eval: 'Protects jobs but risks retaliation.', ex: 'Import duties on steel or EVs.', formula: 'Revenue = Tariff × Imports.' }
+    };
+
+    const foxFab = document.getElementById('foxFab'), foxDrawer = document.getElementById('foxDrawer'), foxMessages = document.getElementById('foxMessages'), foxInput = document.getElementById('foxInput');
+    foxFab.addEventListener('click', () => foxDrawer.classList.toggle('open'));
+    document.getElementById('closeFoxBtn').addEventListener('click', () => foxDrawer.classList.remove('open'));
+    function addMsg(text, who) { const d = document.createElement('div'); d.className = 'msg ' + who; d.textContent = text; foxMessages.appendChild(d); foxMessages.scrollTop = foxMessages.scrollHeight; }
+    function replyFox(query) {
+      const ctx = foxKB[activeTabId] || foxKB['tab-pc'], q = query.toLowerCase();
+      let ans = `[${ctx.name}] ${ctx.graph}`;
+      if (q.includes('eval') || q.includes('pro') || q.includes('con') || q.includes('limit')) ans = `[${ctx.name} — Evaluation] ${ctx.eval}`;
+      else if (q.includes('example') || q.includes('real')) ans = `[${ctx.name} — Example] ${ctx.ex}`;
+      else if (q.includes('formula') || q.includes('dwl') || q.includes('math')) ans = `[${ctx.name} — Formula] ${ctx.formula}`;
+      setTimeout(() => addMsg(ans, 'fox'), 160);
+    }
+    function sendFox() { const t = foxInput.value.trim(); if (!t) return; addMsg(t, 'user'); foxInput.value = ''; replyFox(t); }
+    document.getElementById('foxSendBtn').addEventListener('click', sendFox);
+    foxInput.addEventListener('keydown', e => { if (e.key === 'Enter') sendFox(); });
+    document.querySelectorAll('.chip').forEach(c => c.addEventListener('click', () => { addMsg(c.dataset.q, 'user'); replyFox(c.dataset.q); }));
+  </script>
+</body>
+</html>
